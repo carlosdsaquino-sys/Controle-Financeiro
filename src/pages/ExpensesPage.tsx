@@ -16,9 +16,9 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/context/auth';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { colorForName } from '@/lib/accents';
+import { themedColorForName } from '@/lib/accents';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
@@ -516,7 +516,7 @@ export default function ExpensesPage() {
             </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="expFile">Comprovante (opcional)</label>
-              <div className="rounded-xl border-2 border-dashed border-ink-200 bg-ink-50/60 p-3 transition hover:border-primary-300 dark:border-white/10 dark:bg-white/[0.02]">
+              <div className="rounded-xl border-2 border-dashed border-ink-200 bg-ink-50/60 p-3 transition hover:border-primary-300 dark:border-line dark:bg-ink-800">
                 <input
                   id="expFile"
                   ref={fileInputRef}
@@ -535,7 +535,7 @@ export default function ExpensesPage() {
       </Modal>
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <div>
             <p className="section-label">Histórico</p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Lista de lançamentos</h2>
@@ -592,7 +592,7 @@ export default function ExpensesPage() {
                     <tr key={exp.id}>
                       <td>
                         <div className="flex items-center gap-2.5">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-100 text-[11px] font-bold text-ink-600 dark:bg-white/[0.06] dark:text-ink-300">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-100 text-[11px] font-bold text-ink-600 dark:bg-ink-800 dark:text-ink-300">
                             {day}
                           </span>
                           <span className="whitespace-nowrap text-xs font-medium text-ink-500 tabular-nums dark:text-ink-400">
@@ -602,7 +602,7 @@ export default function ExpensesPage() {
                       </td>
                       <td className="max-w-[280px]">
                         <div className="flex items-center gap-2.5">
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-300">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-ink-200">
                             <FileText className="h-4 w-4" />
                           </span>
                           <span className="truncate font-semibold text-ink-800 dark:text-ink-100">{exp.description}</span>
@@ -610,15 +610,15 @@ export default function ExpensesPage() {
                       </td>
                       <td className="whitespace-nowrap">
                         <span className="inline-flex items-center gap-2 text-ink-600 dark:text-ink-300">
-                          <span className="grid h-7 w-7 place-items-center rounded-full bg-info-100 text-[10px] font-bold text-info-700 dark:bg-info-500/15 dark:text-info-300">
+                          <span className="grid h-7 w-7 place-items-center rounded-full bg-info-100 text-[10px] font-bold text-info-700 dark:bg-ink-800 dark:text-ink-200">
                             {(exp.team?.name ?? '?').slice(0, 2).toUpperCase()}
                           </span>
                           {exp.team?.name ?? '—'}
                         </span>
                       </td>
                       <td>
-                        <span className="tag whitespace-nowrap bg-ink-100/80 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300">
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: colorForName(exp.category?.name ?? 'Outros') }} />
+                        <span className="tag whitespace-nowrap bg-ink-100/80 text-ink-600 dark:bg-ink-800 dark:text-ink-300">
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: themedColorForName(exp.category?.name ?? 'Outros') }} />
                           {exp.category?.name ?? 'Outros'}
                         </span>
                       </td>
@@ -661,7 +661,7 @@ export default function ExpensesPage() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-ink-200 dark:border-white/10">
+                <tr className="border-t-2 border-ink-200 dark:border-line">
                   <td colSpan={5} className="px-4 py-4 text-right text-xs font-bold uppercase tracking-wider text-ink-400">
                     Total dos registros exibidos
                   </td>
@@ -674,7 +674,7 @@ export default function ExpensesPage() {
             </table>
           </div>
         )}
-        <p className="flex items-center gap-1.5 border-t border-ink-100 px-5 py-3 text-xs text-ink-400 dark:border-white/[0.06] dark:text-ink-500">
+        <p className="flex items-center gap-1.5 border-t border-ink-100 px-5 py-3 text-xs text-ink-400 dark:border-line dark:text-ink-500">
           <Paperclip className="h-3.5 w-3.5" /> Comprovantes ficam armazenados de forma privada e anexados ao lançamento.
         </p>
       </section>
@@ -688,8 +688,8 @@ export default function ExpensesPage() {
             className="card max-h-[85vh] w-full max-w-2xl animate-fade-up overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start gap-3 border-b border-info-200/60 bg-gradient-to-r from-info-500/10 via-white/0 to-transparent px-5 py-4 dark:border-white/10 dark:from-info-500/10">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300">
+            <div className="flex items-start gap-3 border-b border-info-200/60 bg-gradient-to-r from-info-500/10 via-white/0 to-transparent px-5 py-4 dark:border-line dark:from-primary-500/10">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-ink-800 dark:text-ink-200">
                 <Paperclip className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -725,7 +725,7 @@ export default function ExpensesPage() {
                   {(attachments[receiptViewer.id] ?? []).map((attachment) => (
                     <li key={attachment.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-ink-800 dark:text-ink-200">
                           <FileText className="h-5 w-5" />
                         </span>
                         <div className="min-w-0">
@@ -759,7 +759,7 @@ export default function ExpensesPage() {
               )}
             </div>
 
-            <p className="border-t border-ink-100 px-5 py-3 text-xs text-ink-400 dark:border-white/[0.06] dark:text-ink-500">
+            <p className="border-t border-ink-100 px-5 py-3 text-xs text-ink-400 dark:border-line dark:text-ink-500">
               Links de acesso válidos por 1 hora. Os arquivos permanecem no bucket privado.
             </p>
           </div>

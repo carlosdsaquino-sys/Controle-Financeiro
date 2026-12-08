@@ -86,6 +86,10 @@ export default function PaymentModal({
     }
 
     setSaving(true);
+    // Controla arquivos/registros criados NESTA tentativa para desfazer em caso de falha.
+    const createdReceiptIds: string[] = [];
+    const createdStoragePaths: string[] = [];
+    let installmentUpdated = false;
     try {
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
@@ -94,19 +98,26 @@ export default function PaymentModal({
           .from('billing-receipts')
           .upload(path, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
+        createdStoragePaths.push(path);
 
-        const { error: insertError } = await supabase.from('billing_receipts').insert({
-          installment_id: installment.id,
-          storage_path: path,
-          file_name: file.name,
-          file_size: file.size,
-          mime_type: file.type,
-          uploaded_by: userId,
-        });
+        const { data: insertedReceipt, error: insertError } = await supabase
+          .from('billing_receipts')
+          .insert({
+            installment_id: installment.id,
+            storage_path: path,
+            file_name: file.name,
+            file_size: file.size,
+            mime_type: file.type,
+            uploaded_by: userId,
+          })
+          .select('id')
+          .single();
         if (insertError) {
           await supabase.storage.from('billing-receipts').remove([path]);
+          createdStoragePaths.pop();
           throw insertError;
         }
+        if (insertedReceipt?.id) createdReceiptIds.push(insertedReceipt.id);
       }
 
       const { error: updateError } = await supabase
@@ -114,11 +125,44 @@ export default function PaymentModal({
         .update({ status: 'paid', paid_at: paidAt, paid_by: userId })
         .eq('id', installment.id);
       if (updateError) throw updateError;
+      installmentUpdated = true;
 
       onSaved(`Pagamento da parcela ${installment.sequence} registrado.`);
       onClose();
     } catch (err) {
-      setError(errorMessage(err, 'Não foi possível registrar o pagamento.'));
+      // Rollback somente do que ESTA tentativa criou; comprovantes anteriores
+      // permanecem intactos. Se a parcela já foi atualizada, o pagamento é
+      // válido e não desfazemos os comprovantes para não deixá-la paga sem anexo.
+      let rollbackFailed = false;
+      if (!installmentUpdated) {
+        if (createdReceiptIds.length > 0) {
+          try {
+            const { error: rollbackReceiptsError } = await supabase
+              .from('billing_receipts')
+              .delete()
+              .in('id', createdReceiptIds);
+            if (rollbackReceiptsError) rollbackFailed = true;
+          } catch {
+            rollbackFailed = true;
+          }
+        }
+        if (createdStoragePaths.length > 0) {
+          try {
+            const { error: rollbackStorageError } = await supabase.storage
+              .from('billing-receipts')
+              .remove(createdStoragePaths);
+            if (rollbackStorageError) rollbackFailed = true;
+          } catch {
+            rollbackFailed = true;
+          }
+        }
+      }
+      const baseMessage = errorMessage(err, 'Não foi possível registrar o pagamento.');
+      setError(
+        rollbackFailed
+          ? `${baseMessage} Não foi possível remover todos os comprovantes desta tentativa; verifique os anexos da parcela antes de tentar novamente.`
+          : baseMessage,
+      );
     } finally {
       setSaving(false);
     }
@@ -168,7 +212,7 @@ export default function PaymentModal({
             </div>
           </div>
           <div className="flex items-end">
-            <div className="w-full rounded-xl border border-ink-200/70 bg-ink-50/60 px-3.5 py-2.5 text-xs text-ink-500 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-ink-400">
+            <div className="w-full rounded-xl border border-ink-200/70 bg-ink-50/60 px-3.5 py-2.5 text-xs text-ink-500 dark:border-line dark:bg-ink-800 dark:text-ink-400">
               <p className="font-semibold text-ink-700 dark:text-ink-200">
                 {existingReceipts > 0
                   ? `${existingReceipts} comprovante(s) já anexado(s)`
@@ -183,7 +227,7 @@ export default function PaymentModal({
           <label className="label" htmlFor="paymentFiles">
             Comprovantes {existingReceipts === 0 ? '*' : '(adicionais)'}
           </label>
-          <div className="rounded-xl border-2 border-dashed border-ink-200 bg-ink-50/60 p-3 transition hover:border-primary-300 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="rounded-xl border-2 border-dashed border-ink-200 bg-ink-50/60 p-3 transition hover:border-primary-300 dark:border-line dark:bg-ink-800">
             <input
               id="paymentFiles"
               ref={inputRef}
@@ -203,7 +247,7 @@ export default function PaymentModal({
               {files.map((file, index) => (
                 <li
                   key={`${file.name}-${file.lastModified}-${index}`}
-                  className="flex items-center gap-2 rounded-lg border border-ink-200/70 px-3 py-2 text-xs dark:border-white/[0.08]"
+                  className="flex items-center gap-2 rounded-lg border border-ink-200/70 px-3 py-2 text-xs dark:border-line"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-positive-600" />
                   <span className="min-w-0 flex-1 truncate font-medium text-ink-700 dark:text-ink-200">

@@ -39,10 +39,10 @@ import ChargeFormModal from '@/components/billing/ChargeFormModal';
 import ChargeDetailsModal from '@/components/billing/ChargeDetailsModal';
 import NotificationPreferencesModal from '@/components/billing/NotificationPreferencesModal';
 import ConfirmDialog from '@/components/billing/ConfirmDialog';
-import { useAuth } from '@/context/AuthContext';
-import { useNotifications } from '@/context/NotificationsContext';
+import { useAuth } from '@/context/auth';
+import { useNotifications } from '@/context/notifications';
 import { supabase } from '@/lib/supabase';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
 import {
   displayInstallmentStatus,
   dueDateHint,
@@ -64,8 +64,7 @@ import type {
   BillingViewPreferences,
 } from '@/types';
 
-type TabKey = 'reminders' | 'charges';
-type ReminderFilter = 'open' | 'done' | 'all';
+type SituationFilter = 'open' | 'done';
 type ChargeFilter = 'all' | 'open' | 'overdue' | 'paid';
 type CategoryFilter = 'all' | 'boleto' | 'invoice' | 'charges' | 'other';
 type PriorityFilter = 'all' | BillingPriority;
@@ -75,12 +74,6 @@ type DeleteTarget = {
   title: string;
   description: string;
 };
-
-const REMINDER_FILTERS: Array<{ value: ReminderFilter; label: string }> = [
-  { value: 'open', label: 'Pendentes' },
-  { value: 'done', label: 'Concluídos' },
-  { value: 'all', label: 'Todos' },
-];
 
 const CHARGE_FILTERS: Array<{ value: ChargeFilter; label: string }> = [
   { value: 'all', label: 'Todas' },
@@ -209,9 +202,8 @@ export default function BillingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabKey>('reminders');
   const [search, setSearch] = useState('');
-  const [reminderFilter, setReminderFilter] = useState<ReminderFilter>('open');
+  const [situationFilter, setSituationFilter] = useState<SituationFilter>('open');
   const [chargeFilter, setChargeFilter] = useState<ChargeFilter>('all');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
@@ -292,16 +284,6 @@ export default function BillingPage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Mantém a categoria coerente com a aba ativa: categorias de aviso levam à
-  // aba de avisos e "Cobranças" leva à aba de cobranças.
-  useEffect(() => {
-    if (tab === 'reminders' && category === 'charges') {
-      setCategory('all');
-    } else if (tab === 'charges' && category !== 'all' && category !== 'charges') {
-      setCategory('all');
-    }
-  }, [tab, category]);
-
   useEffect(() => {
     if (loading) return;
 
@@ -319,10 +301,10 @@ export default function BillingPage() {
     }
 
     if (reminderParam && reminders.some((item) => item.id === reminderParam)) {
-      setTab('reminders');
+      setCategory('all');
       setSelectedReminderId(reminderParam);
     } else if (chargeParam && charges.some((item) => item.id === chargeParam)) {
-      setTab('charges');
+      setCategory('charges');
       setSelectedChargeId(chargeParam);
       setHighlightInstallmentId(searchParams.get('installment'));
     }
@@ -423,12 +405,16 @@ export default function BillingPage() {
   const filteredReminders = useMemo(() => {
     const query = search.trim().toLowerCase();
     return reminders.filter((reminder) => {
-      if (category === 'boleto' && reminder.kind !== 'boleto') return false;
-      if (category === 'invoice' && reminder.kind !== 'invoice') return false;
-      if (category === 'other' && reminder.kind !== 'other') return false;
-      if (category === 'charges' && reminder.kind !== 'collect') return false;
-      if (reminderFilter === 'open' && reminder.status !== 'pending') return false;
-      if (reminderFilter === 'done' && reminder.status !== 'done') return false;
+      // Categoria "Todos" não aplica restrição por kind/categoria.
+      if (category !== 'all') {
+        if (category === 'boleto' && reminder.kind !== 'boleto') return false;
+        if (category === 'invoice' && reminder.kind !== 'invoice') return false;
+        if (category === 'other' && reminder.kind !== 'other') return false;
+        if (category === 'charges' && reminder.kind !== 'collect') return false;
+      }
+      // Situação: Pendentes (pending) / Concluídos (done)
+      if (situationFilter === 'open' && reminder.status !== 'pending') return false;
+      if (situationFilter === 'done' && reminder.status !== 'done') return false;
       if (priorityFilter !== 'all' && reminder.priority !== priorityFilter) {
         return false;
       }
@@ -437,17 +423,17 @@ export default function BillingPage() {
         (value ?? '').toLowerCase().includes(query),
       );
     });
-  }, [reminders, reminderFilter, priorityFilter, category, search]);
-
-  const filteredCollectReminders = useMemo(
-    () => filteredReminders.filter((item) => item.kind === 'collect'),
-    [filteredReminders],
-  );
+  }, [reminders, situationFilter, priorityFilter, category, search]);
 
   const filteredCharges = useMemo(() => {
     const query = search.trim().toLowerCase();
     return charges.filter((charge) => {
+      // Categoria "Todos" não aplica restrição; "Cobranças" filtra só cobranças.
+      if (category !== 'all' && category !== 'charges') return false;
       const status = getChargeStatus(charge);
+      // Situação: Pendentes = não totalmente paga; Concluídos = todas as parcelas pagas.
+      if (situationFilter === 'open' && status === 'paid') return false;
+      if (situationFilter === 'done' && status !== 'paid') return false;
       if (chargeFilter === 'open' && status === 'paid') return false;
       if (chargeFilter === 'overdue' && status !== 'overdue') return false;
       if (chargeFilter === 'paid' && status !== 'paid') return false;
@@ -459,7 +445,7 @@ export default function BillingPage() {
         (value) => (value ?? '').toLowerCase().includes(query),
       );
     });
-  }, [charges, chargeFilter, priorityFilter, search]);
+  }, [charges, chargeFilter, priorityFilter, search, category, situationFilter]);
 
   async function changeView(next: BillingViewMode) {
     if (next === viewMode) return;
@@ -497,7 +483,7 @@ export default function BillingPage() {
     await loadData(false);
     await refreshNotifications();
     if (chargeId) {
-      setTab('charges');
+      setCategory('charges');
       setSelectedChargeId(chargeId);
     }
   }
@@ -550,7 +536,7 @@ export default function BillingPage() {
 
   function resetFilters() {
     setSearch('');
-    setReminderFilter('open');
+    setSituationFilter('open');
     setChargeFilter('all');
     setPriorityFilter('all');
     setCategory('all');
@@ -558,18 +544,29 @@ export default function BillingPage() {
 
   function selectCategory(next: CategoryFilter) {
     setCategory(next);
-    if (next === 'charges') {
-      setTab('charges');
-    } else if (next !== 'all') {
-      setTab('reminders');
-    }
   }
+
+  // Categorias que exibem cobranças parceladas na mesma visão.
+  const chargesCategoryVisible = category === 'all' || category === 'charges';
+  // A seção de avisos aparece quando a categoria pode conter avisos. Em
+  // "Cobranças" mostramos apenas os avisos de cliente (`collect`); em "Todos"
+  // evitamos uma seção vazia quando só existem cobranças parceladas.
+  const showRemindersSection =
+    category === 'charges'
+      ? filteredReminders.length > 0
+      : category === 'all'
+        ? filteredReminders.length > 0 || filteredCharges.length === 0
+        : true;
+  const showChargesSection = chargesCategoryVisible && filteredCharges.length > 0;
+  const showBothSections = showRemindersSection && showChargesSection;
+  const showCombinedEmpty = !showRemindersSection && !showChargesSection;
 
   const hasFilters =
     search.trim() !== '' ||
     category !== 'all' ||
     priorityFilter !== 'all' ||
-    (tab === 'reminders' ? reminderFilter !== 'open' : chargeFilter !== 'all');
+    situationFilter !== 'open' ||
+    (chargesCategoryVisible && chargeFilter !== 'all');
 
   return (
     <div className="space-y-6">
@@ -682,7 +679,42 @@ export default function BillingPage() {
       </div>
 
       <section className="card overflow-hidden">
-        <div className="border-b border-ink-200/70 px-4 py-3 dark:border-white/[0.08] sm:px-5">
+        <div className="border-b border-ink-200/70 px-4 py-3 dark:border-line sm:px-5">
+          {/* Navegação por situação: Pendentes / Concluídos (filtros abaixo permanecem intactos) */}
+          <div
+            className="mb-2.5 flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label="Situação"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={situationFilter === 'open'}
+              onClick={() => setSituationFilter('open')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 ${
+                situationFilter === 'open'
+                  ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/20 dark:bg-primary-500 dark:text-white dark:shadow-primary-500/20'
+                  : 'bg-ink-100/80 text-ink-600 hover:bg-ink-200/70 hover:text-ink-800 dark:bg-ink-800 dark:text-ink-300 dark:hover:bg-ink-700 dark:hover:text-ink-100'
+              }`}
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+              Pendentes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={situationFilter === 'done'}
+              onClick={() => setSituationFilter('done')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 ${
+                situationFilter === 'done'
+                  ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/20 dark:bg-primary-500 dark:text-white dark:shadow-primary-500/20'
+                  : 'bg-ink-100/80 text-ink-600 hover:bg-ink-200/70 hover:text-ink-800 dark:bg-ink-800 dark:text-ink-300 dark:hover:bg-ink-700 dark:hover:text-ink-100'
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Concluídos
+            </button>
+          </div>
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-400 dark:text-ink-500">
               Categoria
@@ -705,8 +737,8 @@ export default function BillingPage() {
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 ${
                       active
-                        ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/20'
-                        : 'bg-ink-100/80 text-ink-600 hover:bg-ink-200/70 hover:text-ink-800 dark:bg-white/[0.05] dark:text-ink-300 dark:hover:bg-white/[0.09] dark:hover:text-ink-100'
+                        ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/20 dark:bg-primary-500 dark:text-white dark:shadow-primary-500/20'
+                        : 'bg-ink-100/80 text-ink-600 hover:bg-ink-200/70 hover:text-ink-800 dark:bg-ink-800 dark:text-ink-300 dark:hover:bg-ink-700 dark:hover:text-ink-100'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -715,7 +747,7 @@ export default function BillingPage() {
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                         active
                           ? 'bg-white/20 text-white'
-                          : 'bg-ink-200/80 text-ink-500 dark:bg-white/[0.08] dark:text-ink-400'
+                          : 'bg-ink-200/80 text-ink-500 dark:bg-ink-800 dark:text-ink-400'
                       }`}
                     >
                       {count}
@@ -724,11 +756,11 @@ export default function BillingPage() {
                 );
               })}
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-100/70 p-1 dark:bg-white/[0.04] sm:w-auto lg:ml-auto">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-100/70 p-1 dark:bg-ink-800 sm:w-auto lg:ml-auto">
               <span className="text-[11px] font-medium text-ink-400 dark:text-ink-500">
                 Visualização
               </span>
-              <div className="flex rounded-xl bg-ink-100/70 p-1 dark:bg-white/[0.04]">
+              <div className="flex rounded-xl bg-ink-100/70 p-1 dark:bg-ink-800">
                 <button
                   type="button"
                   onClick={() => void changeView('cards')}
@@ -736,7 +768,7 @@ export default function BillingPage() {
                   title="Visualizar em cards"
                   className={`grid h-8 w-9 place-items-center rounded-lg transition ${
                     viewMode === 'cards'
-                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-primary-300'
+                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-ink-200'
                       : 'text-ink-400 hover:text-ink-700 dark:hover:text-ink-200'
                   }`}
                 >
@@ -749,7 +781,7 @@ export default function BillingPage() {
                   title="Visualizar em lista"
                   className={`grid h-8 w-9 place-items-center rounded-lg transition ${
                     viewMode === 'list'
-                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-primary-300'
+                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-ink-200'
                       : 'text-ink-400 hover:text-ink-700 dark:hover:text-ink-200'
                   }`}
                 >
@@ -760,38 +792,23 @@ export default function BillingPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-b border-ink-200/70 px-4 py-3 dark:border-white/[0.08] sm:flex-row sm:items-center sm:px-5">
+        <div className="flex flex-col gap-2 border-b border-ink-200/70 px-4 py-3 dark:border-line sm:flex-row sm:items-center sm:px-5">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400 dark:text-ink-500" />
             <input
               className="input pl-9"
               placeholder={
-                tab === 'reminders'
-                  ? 'Buscar por título, cliente ou observação...'
-                  : 'Buscar por cliente, descrição ou contato...'
+                category === 'charges'
+                  ? 'Buscar por cliente, descrição ou contato...'
+                  : 'Buscar por título, cliente, descrição ou observação...'
               }
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              aria-label={tab === 'reminders' ? 'Buscar avisos' : 'Buscar cobranças'}
+              aria-label="Buscar avisos e cobranças"
             />
           </div>
-          <div className="flex gap-2">
-            {tab === 'reminders' ? (
-              <select
-                className="input flex-1 sm:w-44 sm:flex-none"
-                value={reminderFilter}
-                onChange={(event) =>
-                  setReminderFilter(event.target.value as ReminderFilter)
-                }
-                aria-label="Filtrar avisos"
-              >
-                {REMINDER_FILTERS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
+          <div className="flex flex-wrap gap-2">
+            {chargesCategoryVisible ? (
               <select
                 className="input flex-1 sm:w-44 sm:flex-none"
                 value={chargeFilter}
@@ -806,7 +823,7 @@ export default function BillingPage() {
                   </option>
                 ))}
               </select>
-            )}
+            ) : null}
             <select
               className="input flex-1 sm:w-44 sm:flex-none"
               value={priorityFilter}
@@ -825,67 +842,10 @@ export default function BillingPage() {
         </div>
 
         <div className="p-4 sm:p-5">
-          {!loading && tab === 'charges' && filteredCollectReminders.length > 0 && (
-            <div className="mb-4 rounded-2xl border border-expense-200/70 bg-expense-50/50 p-3 dark:border-expense-500/20 dark:bg-expense-500/[0.06]">
-              <div className="mb-2.5 flex items-center gap-2">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-expense-100 text-expense-700 dark:bg-expense-500/15 dark:text-expense-300">
-                  <UserRound className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-ink-800 dark:text-ink-100">
-                    Avisos de cobrança
-                  </p>
-                  <p className="text-[11px] text-ink-500 dark:text-ink-400">
-                    Clientes que precisam ser cobrados.
-                  </p>
-                </div>
-                <span className="tag bg-expense-100 text-expense-700 dark:bg-expense-500/15 dark:text-expense-300">
-                  {filteredCollectReminders.length}
-                </span>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredCollectReminders.map((reminder) => {
-                  const overdue = isReminderOverdue(reminder);
-                  return (
-                    <button
-                      key={reminder.id}
-                      type="button"
-                      onClick={() => setSelectedReminderId(reminder.id)}
-                      className="flex min-w-0 items-center gap-2 rounded-xl border border-expense-200/70 bg-white/70 px-2.5 py-2 text-left transition hover:border-expense-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/20"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-ink-800 dark:text-ink-100">
-                          {reminder.title}
-                        </span>
-                        <span className="block truncate text-[11px] text-ink-400 dark:text-ink-500">
-                          {reminder.client_name || 'Cliente não informado'}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end gap-1">
-                        <PriorityBadge priority={reminder.priority} />
-                        {reminder.due_date && (
-                          <span
-                            className={`text-[10px] font-medium ${
-                              overdue
-                                ? 'text-danger-600 dark:text-danger-300'
-                                : 'text-ink-400 dark:text-ink-500'
-                            }`}
-                          >
-                            {dueDateHint(reminder.due_date)}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="space-y-3 rounded-2xl border border-ink-200/70 p-4 dark:border-white/[0.08]">
+                <div key={index} className="space-y-3 rounded-2xl border border-ink-200/70 p-4 dark:border-line">
                   <div className="flex items-center gap-3">
                     <Skeleton className="h-10 w-10 rounded-xl" />
                     <div className="flex-1 space-y-2">
@@ -898,8 +858,16 @@ export default function BillingPage() {
                 </div>
               ))}
             </div>
-          ) : tab === 'reminders' ? (
-            filteredReminders.length === 0 ? (
+          ) : (
+            <div className="space-y-6">
+              {showRemindersSection && (
+                <section className="space-y-3">
+                  {showBothSections && (
+                    <h2 className="flex items-center gap-2 text-sm font-bold text-ink-800 dark:text-ink-100">
+                      <BellRing className="h-4 w-4" /> Avisos
+                    </h2>
+                  )}
+                  {filteredReminders.length === 0 ? (
               <EmptyState
                 icon={hasFilters ? Search : BellRing}
                 title={hasFilters ? 'Nenhum aviso encontrado' : 'Nenhum aviso cadastrado'}
@@ -950,7 +918,7 @@ export default function BillingPage() {
                           setSelectedReminderId(reminder.id);
                         }
                       }}
-                      className={`group card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:hover:border-white/20 ${
+                      className={`group card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:hover:border-ink-600 ${
                         isDone ? 'opacity-80' : ''
                       }`}
                     >
@@ -985,6 +953,12 @@ export default function BillingPage() {
                         >
                           {isDone ? 'Concluído' : overdue ? 'Vencido' : 'Pendente'}
                         </span>
+                        {isDone && reminder.completed_at && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-400 dark:text-ink-500">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Concluído em {formatDateTime(reminder.completed_at)}
+                          </span>
+                        )}
                         {reminder.due_date && (
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-medium ${
@@ -1005,7 +979,7 @@ export default function BillingPage() {
                         </p>
                       )}
 
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-ink-100 pt-3 dark:border-white/[0.06]">
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-ink-100 pt-3 dark:border-line">
                         <span className="text-sm font-bold text-ink-900 tabular-nums dark:text-white">
                           {reminder.amount !== null
                             ? formatCurrency(Number(reminder.amount))
@@ -1123,6 +1097,11 @@ export default function BillingPage() {
                             >
                               {isDone ? 'Concluído' : overdue ? 'Vencido' : 'Pendente'}
                             </span>
+                            {isDone && reminder.completed_at && (
+                              <p className="mt-1 text-[10px] font-medium text-ink-400 dark:text-ink-500">
+                                Concluído em {formatDateTime(reminder.completed_at)}
+                              </p>
+                            )}
                           </td>
                           <td className="text-right">
                             {canManageFinances && (
@@ -1152,8 +1131,17 @@ export default function BillingPage() {
                   </tbody>
                 </table>
               </div>
-            )
-          ) : filteredCharges.length === 0 ? (
+            )}
+                </section>
+              )}
+              {showChargesSection && (
+                <section className="space-y-3">
+                  {showBothSections && (
+                    <h2 className="flex items-center gap-2 text-sm font-bold text-ink-800 dark:text-ink-100">
+                      <ReceiptText className="h-4 w-4" /> Cobranças
+                    </h2>
+                  )}
+                  {filteredCharges.length === 0 ? (
             <EmptyState
               icon={hasFilters ? Search : ReceiptText}
               title={
@@ -1209,7 +1197,7 @@ export default function BillingPage() {
                         setSelectedChargeId(charge.id);
                       }
                     }}
-                    className="group card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:hover:border-white/20"
+                    className="group card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:hover:border-ink-600"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -1223,7 +1211,7 @@ export default function BillingPage() {
                       <ChargeStatusBadge status={status} />
                     </div>
 
-                    <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-ink-200/70 bg-ink-50/50 p-2.5 dark:border-white/[0.08] dark:bg-white/[0.02]">
+                    <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-ink-200/70 bg-ink-50/50 p-2.5 dark:border-line dark:bg-ink-800">
                       <div>
                         <p className="text-[9px] font-bold uppercase tracking-wider text-ink-400 dark:text-ink-500">
                           Total
@@ -1265,7 +1253,7 @@ export default function BillingPage() {
                           {Math.round(totals.progress * 100)}%
                         </span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-white/[0.07]">
+                      <div className="h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-positive-500 to-positive-400 transition-[width] duration-500"
                           style={{ width: `${Math.round(totals.progress * 100)}%` }}
@@ -1280,7 +1268,7 @@ export default function BillingPage() {
                     )}
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="tag bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300">
+                      <span className="tag bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300">
                         <Layers className="h-3.5 w-3.5" />
                         {totals.count} parcela(s)
                       </span>
@@ -1298,7 +1286,7 @@ export default function BillingPage() {
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-ink-100 pt-3 dark:border-white/[0.06]">
+                    <div className="mt-3 flex items-center justify-between border-t border-ink-100 pt-3 dark:border-line">
                       <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-400 dark:text-ink-500">
                         <CircleDollarSign className="h-3.5 w-3.5" />
                         {charge.client_contact || charge.client_document || 'Sem contato'}
@@ -1433,6 +1421,26 @@ export default function BillingPage() {
                   })}
                 </tbody>
               </table>
+            </div>
+                  )}
+                </section>
+              )}
+              {showCombinedEmpty && (
+                <EmptyState
+                  icon={hasFilters ? Search : ReceiptText}
+                  title={hasFilters ? 'Nenhum registro encontrado' : 'Nenhum registro cadastrado'}
+                  description="Ajuste a busca, a categoria ou a situação para encontrar o que procura."
+                  accent={hasFilters ? 'cyan' : 'orange'}
+                  action={
+                    hasFilters ? (
+                      <button type="button" className="btn-secondary" onClick={resetFilters}>
+                        <RotateCcw className="h-4 w-4" /> Limpar filtros
+                      </button>
+                    ) : undefined
+                  }
+                  compact
+                />
+              )}
             </div>
           )}
         </div>

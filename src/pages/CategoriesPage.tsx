@@ -8,8 +8,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
-import { colorForName } from '@/lib/accents';
+import { useAuth } from '@/context/auth';
+import { themedColorForName } from '@/lib/accents';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
@@ -210,7 +210,7 @@ export default function CategoriesPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {categories.map((cat) => {
-            const color = colorForName(cat.name);
+            const color = themedColorForName(cat.name);
             return (
               <article
                 key={cat.id}
@@ -230,7 +230,7 @@ export default function CategoriesPage() {
                     className={`tag shrink-0 ${
                       cat.active
                         ? 'bg-positive-50 text-positive-700 dark:bg-positive-500/10 dark:text-positive-300'
-                        : 'bg-ink-100 text-ink-500 dark:bg-white/[0.06] dark:text-ink-400'
+                        : 'bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400'
                     }`}
                   >
                     {cat.active ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
@@ -243,7 +243,7 @@ export default function CategoriesPage() {
                 <p className="relative mt-1 text-xs leading-relaxed text-ink-400 dark:text-ink-500">Categoria de despesa</p>
 
                 {isAdmin && (
-                  <div className="relative mt-auto border-t border-ink-100 pt-4 dark:border-white/[0.06]">
+                  <div className="relative mt-auto border-t border-ink-100 pt-4 dark:border-line">
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"

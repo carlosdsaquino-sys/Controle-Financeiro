@@ -78,7 +78,7 @@ export const INSTALLMENT_STATUS_META: Record<
   pending: {
     label: 'Pendente',
     className:
-      'bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300',
+      'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300',
     dot: 'bg-ink-400',
   },
   overdue: {
@@ -122,7 +122,7 @@ export const CHARGE_STATUS_META: Record<
   empty: {
     label: 'Sem parcelas',
     className:
-      'bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300',
+      'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300',
     dot: 'bg-ink-400',
   },
 };

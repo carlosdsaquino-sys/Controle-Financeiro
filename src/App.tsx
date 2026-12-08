@@ -1,18 +1,34 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { AuthProvider } from '@/context/AuthContext';
 import { NotificationsProvider } from '@/context/NotificationsContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import AppLayout from '@/components/layout/AppLayout';
-import UsersPage from '@/pages/UsersPage';
-import DashboardPage from '@/pages/DashboardPage';
-import TeamsPage from '@/pages/TeamsPage';
-import CategoriesPage from '@/pages/CategoriesPage';
-import ExpensesPage from '@/pages/ExpensesPage';
-import BillingPage from '@/pages/BillingPage';
-import ReportsPage from '@/pages/ReportsPage';
-import LoginPage from '@/pages/LoginPage';
 import PlaceholderPage from '@/components/PlaceholderPage';
+
+const UsersPage = lazy(() => import('@/pages/UsersPage'));
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
+const TeamsPage = lazy(() => import('@/pages/TeamsPage'));
+const CategoriesPage = lazy(() => import('@/pages/CategoriesPage'));
+const ExpensesPage = lazy(() => import('@/pages/ExpensesPage'));
+const BillingPage = lazy(() => import('@/pages/BillingPage'));
+const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
+const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+    </div>
+  );
+}
+
+function withSuspense(node: ReactNode) {
+  return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
+}
 
 function App() {
   return (
@@ -25,27 +41,27 @@ function App() {
                 <Route element={<AppLayout />}>
                   <Route
                     path="/"
-                    element={<DashboardPage />}
+                    element={withSuspense(<DashboardPage />)}
                   />
                   <Route
                     path="/lancamentos"
-                    element={<ExpensesPage />}
+                    element={withSuspense(<ExpensesPage />)}
                   />
                   <Route
                     path="/avisos"
-                    element={<BillingPage />}
+                    element={withSuspense(<BillingPage />)}
                   />
                   <Route
                     path="/equipes"
-                    element={<TeamsPage />}
+                    element={withSuspense(<TeamsPage />)}
                   />
                   <Route
                     path="/categorias"
-                    element={<CategoriesPage />}
+                    element={withSuspense(<CategoriesPage />)}
                   />
                   <Route
                     path="/relatorios"
-                    element={<ReportsPage />}
+                    element={withSuspense(<ReportsPage />)}
                   />
                   <Route
                     path="/configuracoes"
@@ -58,12 +74,13 @@ function App() {
                   />
                   <Route
                     path="/configuracoes/usuarios"
-                    element={<UsersPage />}
+                    element={withSuspense(<UsersPage />)}
                   />
                 </Route>
               </Route>
 
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login" element={withSuspense(<LoginPage />)} />
+              <Route path="/redefinir-senha" element={withSuspense(<ResetPasswordPage />)} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

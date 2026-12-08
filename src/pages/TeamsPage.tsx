@@ -10,7 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/context/auth';
 import { formatCurrency } from '@/lib/format';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
@@ -252,14 +252,14 @@ export default function TeamsPage() {
               <article key={team.id} className="card group relative overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-gradient-to-br from-info-500/25 to-transparent blur-2xl" />
                 <div className="relative flex items-start justify-between gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-info-100 text-info-700 ring-1 ring-inset ring-white/60 transition-transform duration-300 group-hover:scale-105 dark:bg-info-500/15 dark:text-info-300 dark:ring-white/10">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-info-100 text-info-700 ring-1 ring-inset ring-white/60 transition-transform duration-300 group-hover:scale-105 dark:bg-primary-500/15 dark:text-ink-200 dark:ring-white/10">
                     <Users className="h-5 w-5" />
                   </span>
                   <span
                     className={`tag ${
                       team.active
                         ? 'bg-positive-50 text-positive-700 dark:bg-positive-500/10 dark:text-positive-300'
-                        : 'bg-ink-100 text-ink-500 dark:bg-white/[0.06] dark:text-ink-400'
+                        : 'bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400'
                     }`}
                   >
                     {team.active ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
@@ -272,7 +272,7 @@ export default function TeamsPage() {
                   {team.description || 'Sem descrição cadastrada.'}
                 </p>
 
-                <div className="relative mt-4 rounded-xl border border-ink-100 bg-ink-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+                <div className="relative mt-4 rounded-xl border border-ink-100 bg-ink-50/70 p-3.5 dark:border-line dark:bg-ink-800">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
                       <CircleDollarSign className="h-3.5 w-3.5 text-expense-500" /> Total de despesas
@@ -284,13 +284,13 @@ export default function TeamsPage() {
                   <p className="mt-2 font-display text-xl font-bold text-expense-600 tabular-nums dark:text-expense-300">
                     {formatCurrency(stat.total)}
                   </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-200/70 dark:bg-white/10">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-200/70 dark:bg-ink-800">
                     <div className="h-full rounded-full bg-gradient-to-r from-info-500 to-primary-500 transition-all duration-700" style={{ width: `${progress}%` }} />
                   </div>
                 </div>
 
                 {isAdmin && (
-                  <div className="relative mt-4 flex gap-2 border-t border-ink-100 pt-4 dark:border-white/[0.06]">
+                  <div className="relative mt-4 flex gap-2 border-t border-ink-100 pt-4 dark:border-line">
                     <button className="btn-secondary flex-1 py-2 text-xs" onClick={() => startEdit(team)}>
                       <Pencil className="h-3.5 w-3.5" /> Editar
                     </button>

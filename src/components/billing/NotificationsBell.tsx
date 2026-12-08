@@ -10,7 +10,7 @@ import {
   Receipt,
   X,
 } from 'lucide-react';
-import { useNotifications } from '@/context/NotificationsContext';
+import { useNotifications } from '@/context/notifications';
 import { supabase } from '@/lib/supabase';
 import { formatDate } from '@/lib/format';
 import { dueDateHint, NOTIFICATION_KIND_META } from '@/lib/billing';
@@ -120,9 +120,9 @@ export default function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-[76px] z-50 overflow-hidden rounded-2xl border border-ink-200/80 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-ink-900 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[390px]">
-          <div className="flex items-center gap-3 border-b border-ink-100 px-4 py-3 dark:border-white/[0.06]">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300">
+        <div className="fixed inset-x-3 top-[76px] z-50 overflow-hidden rounded-2xl border border-ink-200/80 bg-white shadow-2xl dark:border-line dark:bg-ink-900 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[390px]">
+          <div className="flex items-center gap-3 border-b border-ink-100 px-4 py-3 dark:border-line">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-ink-200">
               <Bell className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
@@ -192,7 +192,7 @@ export default function NotificationsBell() {
                         type="button"
                         onClick={() => void handleNotificationClick(notification)}
                         disabled={openingId === notification.id}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-50/50 disabled:opacity-60 dark:hover:bg-white/[0.04] ${
+                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-primary-50/50 disabled:opacity-60 dark:hover:bg-ink-700 ${
                           unread ? 'bg-primary-50/30 dark:bg-primary-500/[0.06]' : ''
                         }`}
                       >
@@ -248,7 +248,7 @@ export default function NotificationsBell() {
               setOpen(false);
               navigate('/avisos');
             }}
-            className="flex w-full items-center justify-center gap-2 border-t border-ink-100 px-4 py-3 text-xs font-semibold text-primary-600 transition-colors hover:bg-primary-50/60 dark:border-white/[0.06] dark:text-primary-300 dark:hover:bg-white/[0.04]"
+            className="flex w-full items-center justify-center gap-2 border-t border-ink-100 px-4 py-3 text-xs font-semibold text-primary-600 transition-colors hover:bg-primary-50/60 dark:border-line dark:text-ink-200 dark:hover:bg-ink-700"
           >
             Abrir Avisos e Cobranças
           </button>

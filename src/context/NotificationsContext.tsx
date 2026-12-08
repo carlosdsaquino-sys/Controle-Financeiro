@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,36 +7,13 @@ import {
   type ReactNode,
 } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
-import type {
-  BillingNotification,
-  BillingNotificationPreferences,
-  BillingOverdueFrequency,
-} from '@/types';
-
-interface NotificationPreferencePatch {
-  advance_days?: 1 | 3 | 5 | 7;
-  overdue_frequency?: BillingOverdueFrequency;
-  due_today_enabled?: boolean;
-  visual_enabled?: boolean;
-  sound_enabled?: boolean;
-  notify_time?: string;
-}
-
-interface NotificationsContextValue {
-  notifications: BillingNotification[];
-  unreadCount: number;
-  preferences: BillingNotificationPreferences | null;
-  visualEnabled: boolean;
-  soundEnabled: boolean;
-  loading: boolean;
-  refresh: () => Promise<void>;
-  markRead: (id: string) => Promise<void>;
-  markAllRead: () => Promise<void>;
-  savePreferences: (patch: NotificationPreferencePatch) => Promise<void>;
-}
-
-const NotificationsContext = createContext<NotificationsContextValue | undefined>(undefined);
+import { useAuth } from '@/context/auth';
+import {
+  NotificationsContext,
+  type NotificationPreferencePatch,
+  type NotificationsContextValue,
+} from '@/context/notifications';
+import type { BillingNotification, BillingNotificationPreferences } from '@/types';
 
 const POLL_INTERVAL_MS = 60_000;
 
@@ -264,12 +239,4 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   return (
     <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>
   );
-}
-
-export function useNotifications() {
-  const context = useContext(NotificationsContext);
-  if (!context) {
-    throw new Error('useNotifications must be used within NotificationsProvider');
-  }
-  return context;
 }

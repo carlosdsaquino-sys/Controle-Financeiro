@@ -8,7 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/context/auth';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
@@ -250,12 +250,12 @@ export default function UsersPage() {
       </Modal>
 
       <section className="card overflow-hidden">
-        <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+        <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-positive-100 text-positive-700 dark:bg-positive-500/15 dark:text-positive-300">
             <Users className="h-4 w-4" />
           </span>
           <h2 className="font-display text-base font-bold text-ink-900 dark:text-white">Equipe de acesso</h2>
-          <span className="ml-auto tag bg-ink-100 text-ink-500 dark:bg-white/[0.06] dark:text-ink-400">
+          <span className="ml-auto tag bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400">
             {users.length} {users.length === 1 ? 'usuário' : 'usuários'}
           </span>
         </div>
@@ -289,7 +289,7 @@ export default function UsersPage() {
                   <tr key={user.id}>
                     <td>
                       <div className="flex items-center gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-report-500 to-primary-500 text-[11px] font-bold text-white">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-report-500 to-primary-500 dark:from-primary-600 dark:to-primary-500 text-[11px] font-bold text-white">
                           {(user.full_name || '?').slice(0, 2).toUpperCase()}
                         </span>
                         <div className="min-w-0">
@@ -315,7 +315,7 @@ export default function UsersPage() {
                         className={`tag ${
                           user.active
                             ? 'bg-positive-50 text-positive-700 dark:bg-positive-500/10 dark:text-positive-300'
-                            : 'bg-ink-100 text-ink-500 dark:bg-white/[0.06] dark:text-ink-400'
+                            : 'bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400'
                         }`}
                       >
                         {user.active ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}

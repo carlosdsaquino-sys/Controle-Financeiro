@@ -333,7 +333,7 @@ export default function ChargeDetailsModal({
           <div className="flex flex-wrap items-center gap-2">
             <ChargeStatusBadge status={status} />
             <PriorityBadge priority={charge.priority} />
-            <span className="tag bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300">
+            <span className="tag bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300">
               <Layers className="h-3.5 w-3.5" />
               {totals.count} parcela(s)
             </span>
@@ -377,7 +377,7 @@ export default function ChargeDetailsModal({
               <span>Progresso do recebimento</span>
               <span className="tabular-nums">{Math.round(totals.progress * 100)}%</span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-ink-100 dark:bg-white/[0.07]">
+            <div className="h-2.5 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-positive-500 to-positive-400 transition-[width] duration-500"
                 style={{ width: `${Math.round(totals.progress * 100)}%` }}
@@ -414,7 +414,7 @@ export default function ChargeDetailsModal({
           {charge.notes && (
             <div>
               <p className="label mb-2">Observações da cobrança</p>
-              <p className="whitespace-pre-wrap rounded-xl border border-ink-200/70 bg-ink-50/60 px-4 py-3 text-sm leading-relaxed text-ink-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-ink-300">
+              <p className="whitespace-pre-wrap rounded-xl border border-ink-200/70 bg-ink-50/60 px-4 py-3 text-sm leading-relaxed text-ink-600 dark:border-line dark:bg-ink-800 dark:text-ink-300">
                 {charge.notes}
               </p>
             </div>
@@ -457,12 +457,12 @@ export default function ChargeDetailsModal({
                     className={`rounded-2xl border p-4 transition ${
                       highlighted
                         ? 'border-primary-300 bg-primary-50/40 ring-2 ring-primary-500/20 dark:border-primary-500/30 dark:bg-primary-500/[0.06]'
-                        : 'border-ink-200/70 bg-white dark:border-white/[0.08] dark:bg-white/[0.02]'
+                        : 'border-ink-200/70 bg-white dark:border-line dark:bg-ink-800'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-report-100 text-xs font-bold text-report-700 dark:bg-report-500/15 dark:text-report-300">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-report-100 text-xs font-bold text-report-700 dark:bg-primary-500/15 dark:text-ink-200">
                           {installment.sequence}
                         </span>
                         <div className="min-w-0">
@@ -506,7 +506,7 @@ export default function ChargeDetailsModal({
                       </p>
                     </div>
 
-                    <div className="mt-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                    <div className="mt-3 rounded-xl border border-ink-100 bg-ink-50/50 p-3 dark:border-line dark:bg-ink-800">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-400 dark:text-ink-500">
                           <Paperclip className="h-3.5 w-3.5" /> Comprovantes ({receipts.length})
@@ -540,9 +540,9 @@ export default function ChargeDetailsModal({
                           {receipts.map((receipt) => (
                             <li
                               key={receipt.id}
-                              className="flex flex-col gap-2 rounded-lg border border-ink-200/60 bg-white px-3 py-2 dark:border-white/[0.08] dark:bg-white/[0.03] sm:flex-row sm:items-center"
+                              className="flex flex-col gap-2 rounded-lg border border-ink-200/60 bg-white px-3 py-2 dark:border-line dark:bg-ink-800 sm:flex-row sm:items-center"
                             >
-                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300">
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-info-100 text-info-700 dark:bg-ink-800 dark:text-ink-200">
                                 <FileText className="h-4 w-4" />
                               </span>
                               <div className="min-w-0 flex-1">
@@ -712,17 +712,17 @@ interface SummaryTileProps {
 
 function SummaryTile({ label, value, icon: Icon, tone }: SummaryTileProps) {
   const toneClasses = {
-    neutral: 'bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300',
+    neutral: 'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300',
     positive:
       'bg-positive-100 text-positive-700 dark:bg-positive-500/15 dark:text-positive-300',
     expense:
       'bg-expense-100 text-expense-700 dark:bg-expense-500/15 dark:text-expense-300',
     report:
-      'bg-report-100 text-report-700 dark:bg-report-500/15 dark:text-report-300',
+      'bg-report-100 text-report-700 dark:bg-primary-500/15 dark:text-ink-200',
   } as const;
 
   return (
-    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-line dark:bg-ink-800">
       <div className="flex items-center gap-2">
         <span className={`grid h-7 w-7 place-items-center rounded-lg ${toneClasses[tone]}`}>
           <Icon className="h-3.5 w-3.5" />
@@ -747,7 +747,7 @@ interface InfoLineProps {
 
 function InfoLine({ icon: Icon, label, value, hint }: InfoLineProps) {
   return (
-    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-line dark:bg-ink-800">
       <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-400 dark:text-ink-500">
         <Icon className="h-3.5 w-3.5" /> {label}
       </p>

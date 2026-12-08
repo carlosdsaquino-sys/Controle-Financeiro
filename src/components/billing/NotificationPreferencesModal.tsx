@@ -9,7 +9,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
-import { useNotifications } from '@/context/NotificationsContext';
+import { useNotifications } from '@/context/notifications';
 import { errorMessage } from '@/lib/billing';
 import type { BillingOverdueFrequency } from '@/types';
 
@@ -199,7 +199,7 @@ export default function NotificationPreferencesModal({
           />
         </section>
 
-        <div className="flex items-start gap-2 rounded-xl border border-info-200/70 bg-info-50/60 px-3.5 py-3 text-xs leading-relaxed text-info-700 dark:border-info-500/20 dark:bg-info-500/10 dark:text-info-300">
+        <div className="flex items-start gap-2 rounded-xl border border-info-200/70 bg-info-50/60 px-3.5 py-3 text-xs leading-relaxed text-info-700 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-ink-200">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           Avisos concluídos e parcelas pagas deixam de gerar alertas. Notificações já
           lidas permanecem no histórico e não reaparecem.
@@ -219,8 +219,8 @@ interface ToggleRowProps {
 
 function ToggleRow({ icon: Icon, title, description, checked, onChange }: ToggleRowProps) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200/70 bg-white px-3.5 py-3 transition hover:border-primary-200 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/20">
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-600 dark:bg-white/[0.06] dark:text-ink-300">
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink-200/70 bg-white px-3.5 py-3 transition hover:border-primary-200 dark:border-line dark:bg-ink-800 dark:hover:border-ink-600">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300">
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -238,7 +238,7 @@ function ToggleRow({ icon: Icon, title, description, checked, onChange }: Toggle
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
         />
-        <span className="absolute inset-0 rounded-full bg-ink-200 transition-colors peer-checked:bg-primary-500 dark:bg-white/10" />
+        <span className="absolute inset-0 rounded-full bg-ink-200 transition-colors peer-checked:bg-primary-500 dark:bg-ink-800" />
         <span className="absolute left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
       </span>
     </label>

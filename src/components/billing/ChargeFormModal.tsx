@@ -391,13 +391,13 @@ export default function ChargeFormModal({
         </div>
 
         {charge ? (
-          <div className="flex items-start gap-2 rounded-xl border border-report-200/70 bg-report-50/60 px-3.5 py-3 text-xs leading-relaxed text-report-700 dark:border-report-500/20 dark:bg-report-500/10 dark:text-report-300">
+          <div className="flex items-start gap-2 rounded-xl border border-report-200/70 bg-report-50/60 px-3.5 py-3 text-xs leading-relaxed text-report-700 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-ink-200">
             <Layers className="mt-0.5 h-4 w-4 shrink-0" />
             Esta cobrança possui {charge.installments?.length ?? 0} parcela(s). Abra os
             detalhes para alterar valores, vencimentos, pagamentos e comprovantes.
           </div>
         ) : (
-          <section className="rounded-2xl border border-ink-200/70 bg-ink-50/40 p-4 dark:border-white/[0.08] dark:bg-white/[0.02] sm:p-5">
+          <section className="rounded-2xl border border-ink-200/70 bg-ink-50/40 p-4 dark:border-line dark:bg-ink-800 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="section-label">
@@ -407,7 +407,7 @@ export default function ChargeFormModal({
                   A quantidade é livre. Cada parcela pode ter valor e vencimento próprios.
                 </p>
               </div>
-              <span className="tag bg-report-50 text-report-700 dark:bg-report-500/10 dark:text-report-300">
+              <span className="tag bg-report-50 text-report-700 dark:bg-primary-500/10 dark:text-ink-200">
                 Total: {formatCurrency(rowsTotal)}
               </span>
             </div>
@@ -462,9 +462,9 @@ export default function ChargeFormModal({
               {rows.map((row, index) => (
                 <div
                   key={row.key}
-                  className="grid grid-cols-[auto_1fr_1fr_auto] items-end gap-2 rounded-xl border border-ink-200/70 bg-white p-2.5 dark:border-white/[0.08] dark:bg-white/[0.03]"
+                  className="grid grid-cols-[auto_1fr_1fr_auto] items-end gap-2 rounded-xl border border-ink-200/70 bg-white p-2.5 dark:border-line dark:bg-ink-800"
                 >
-                  <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-report-50 px-2 text-[11px] font-bold text-report-700 dark:bg-report-500/10 dark:text-report-300">
+                  <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-report-50 px-2 text-[11px] font-bold text-report-700 dark:bg-primary-500/10 dark:text-ink-200">
                     {index + 1}
                   </span>
                   <div>

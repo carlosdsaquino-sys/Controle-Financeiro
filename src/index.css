@@ -2,6 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   tokens de cor — tema claro (identidade Controle-Financeiro)
+   Azul #0231CC · Branco #FFFFFF · Verde-limão #BAFC00
+   ============================================================ */
+:root {
+  --color-lime: 186 252 0;
+
+  --color-primary-50: 238 243 255;
+  --color-primary-100: 219 227 255;
+  --color-primary-200: 185 200 255;
+  --color-primary-300: 139 166 255;
+  --color-primary-400: 85 123 255;
+  --color-primary-500: 2 49 204;
+  --color-primary-600: 2 41 171;
+  --color-primary-700: 2 33 132;
+  --color-primary-800: 5 25 103;
+  --color-primary-900: 8 20 79;
+  --color-primary-950: 5 11 46;
+
+  --color-positive-50: 236 253 245;
+  --color-positive-100: 209 250 229;
+  --color-positive-200: 167 243 208;
+  --color-positive-300: 110 231 183;
+  --color-positive-400: 52 211 153;
+  --color-positive-500: 16 185 129;
+  --color-positive-600: 5 150 105;
+  --color-positive-700: 4 120 87;
+  --color-positive-800: 6 95 70;
+  --color-positive-900: 6 78 59;
+  --color-positive-950: 2 44 34;
+
+  --color-expense-50: 255 247 237;
+  --color-expense-100: 255 237 213;
+  --color-expense-200: 254 215 170;
+  --color-expense-300: 253 186 116;
+  --color-expense-400: 251 146 60;
+  --color-expense-500: 249 115 22;
+  --color-expense-600: 234 88 12;
+  --color-expense-700: 194 65 12;
+  --color-expense-800: 154 52 18;
+  --color-expense-900: 124 45 18;
+  --color-expense-950: 67 20 7;
+
+  --color-report-50: 245 243 255;
+  --color-report-100: 237 233 254;
+  --color-report-200: 221 214 254;
+  --color-report-300: 196 181 253;
+  --color-report-400: 167 139 250;
+  --color-report-500: 139 92 246;
+  --color-report-600: 124 58 237;
+  --color-report-700: 109 40 217;
+  --color-report-800: 91 33 182;
+  --color-report-900: 76 29 149;
+  --color-report-950: 46 16 101;
+
+  --color-info-50: 236 254 255;
+  --color-info-100: 207 250 254;
+  --color-info-200: 165 243 252;
+  --color-info-300: 103 232 249;
+  --color-info-400: 34 211 238;
+  --color-info-500: 6 182 212;
+  --color-info-600: 8 145 178;
+  --color-info-700: 14 116 144;
+  --color-info-800: 21 94 117;
+  --color-info-900: 22 78 99;
+  --color-info-950: 8 51 68;
+
+  --color-danger-50: 255 241 242;
+  --color-danger-100: 255 228 230;
+  --color-danger-200: 254 205 211;
+  --color-danger-300: 253 164 175;
+  --color-danger-400: 251 113 133;
+  --color-danger-500: 244 63 94;
+  --color-danger-600: 225 29 72;
+  --color-danger-700: 190 18 60;
+  --color-danger-800: 159 18 57;
+  --color-danger-900: 136 19 55;
+  --color-danger-950: 76 5 25;
+
+  --color-ink-50: 245 247 250;
+  --color-ink-100: 240 242 245;
+  --color-ink-200: 229 231 235;
+  --color-ink-300: 209 213 219;
+  --color-ink-400: 156 163 175;
+  --color-ink-500: 107 114 128;
+  --color-ink-600: 75 85 99;
+  --color-ink-700: 55 65 81;
+  --color-ink-800: 38 38 38;
+  --color-ink-900: 23 23 23;
+  --color-ink-950: 10 10 10;
+
+  /* gráficos */
+  --chart-1: 2 49 204;
+  --chart-2: 186 252 0;
+  --chart-3: 16 185 129;
+  --chart-4: 249 115 22;
+  --chart-5: 6 182 212;
+  --chart-6: 244 63 94;
+  --chart-7: 20 184 166;
+  --chart-8: 139 92 246;
+  --chart-9: 251 191 36;
+  --chart-10: 14 165 233;
+  --chart-tick: 107 114 128;
+  --chart-line-1: 2 49 204;
+  --chart-line-2: 139 92 246;
+  --chart-tooltip-border: 229 231 235;
+  --chart-tooltip-shadow: 0 16px 32px -20px rgba(15, 23, 42, 0.28);
+}
+
+/* Tema escuro — identidade preto, areia e bordô + superfícies grafite */
+.dark {
+  --color-primary-50: 255 238 240;
+  --color-primary-100: 255 222 228;
+  --color-primary-200: 254 190 202;
+  --color-primary-300: 249 156 178;
+  --color-primary-400: 145 8 34;
+  --color-primary-500: 114 2 28;
+  --color-primary-600: 88 1 18;
+  --color-primary-700: 62 1 12;
+  --color-primary-800: 44 1 9;
+  --color-primary-900: 28 1 6;
+  --color-primary-950: 16 1 4;
+
+  /* Superfícies */
+  --color-ink-50: 255 255 255;   /* texto principal / mais claro */
+  --color-ink-100: 255 255 255;  /* texto principal */
+  --color-ink-200: 236 211 180;  /* areia / destaque */
+  --color-ink-300: 168 162 158;  /* texto secundário */
+  --color-ink-400: 168 162 158;  /* texto secundário */
+  --color-ink-500: 168 162 158;  /* texto auxiliar */
+  --color-ink-600: 120 112 104;  /* neutro atenuado */
+  --color-ink-700: 82 74 68;     /* neutro */
+  --color-ink-800: 32 32 32;     /* elementos internos, filtros e campos */
+  --color-ink-900: 21 21 21;     /* cards */
+  --color-ink-950: 9 9 9;        /* fundo principal */
+
+  --color-line: 48 48 48;        /* bordas */
+  --color-sidebar: 11 11 11;     /* sidebar */
+  --color-preto: 0 0 0;          /* preto puro disponível como base */
+  --color-areia: 236 211 180;    /* areia oficial */
+  --color-bordo: 114 2 28;       /* bordô oficial */
+
+  /* Gráficos — predominância de bordô e areia */
+  --chart-1: 114 2 28;
+  --chart-2: 236 211 180;
+  --chart-3: 70 1 14;
+  --chart-4: 248 232 206;
+  --chart-5: 130 10 24;
+  --chart-6: 254 244 228;
+  --chart-7: 62 1 12;
+  --chart-8: 232 204 172;
+  --chart-9: 150 12 30;
+  --chart-10: 244 228 202;
+  --chart-tick: 168 162 158;
+  --chart-line-1: 114 2 28;
+  --chart-line-2: 236 211 180;
+  --chart-tooltip-border: 48 48 48;
+  --chart-tooltip-shadow: 0 16px 32px -20px rgba(0, 0, 0, 0.9);
+}
+
 @layer base {
   html {
     font-family: 'Inter', system-ui, sans-serif;
@@ -76,7 +236,7 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-ink-200/80 bg-white shadow-card dark:border-white/[0.08] dark:bg-ink-900/80
+    @apply rounded-2xl border border-ink-200/80 bg-white shadow-card dark:border-line dark:bg-ink-900
       dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_14px_30px_-18px_rgba(0,0,0,0.55)];
   }
 
@@ -84,7 +244,7 @@
     @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 shadow-sm transition
       placeholder:text-ink-400 hover:border-ink-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/10
       disabled:cursor-not-allowed disabled:opacity-60
-      dark:border-white/10 dark:bg-white/[0.04] dark:text-ink-100 dark:placeholder:text-ink-500 dark:hover:border-white/20
+      dark:border-line dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:hover:border-ink-600
       dark:focus:border-primary-400 dark:focus:ring-primary-400/20 dark:disabled:opacity-50;
   }
 
@@ -96,7 +256,7 @@
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 px-4 py-2.5
       text-sm font-semibold text-white shadow-glow transition duration-200 hover:-translate-y-0.5 hover:from-primary-400 hover:to-primary-500
       focus:outline-none focus:ring-4 focus:ring-primary-500/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0
-      dark:focus:ring-primary-400/30;
+      dark:focus:ring-primary-400/30 dark:hover:from-primary-400 dark:hover:to-primary-500;
   }
 
   .btn-secondary {
@@ -104,7 +264,7 @@
       text-sm font-semibold text-ink-700 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:bg-primary-50/60
       hover:text-primary-700 focus:outline-none focus:ring-4 focus:ring-primary-500/10 active:translate-y-0
       disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0
-      dark:border-white/10 dark:bg-white/[0.04] dark:text-ink-200 dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:hover:text-white;
+      dark:border-line dark:bg-ink-800 dark:text-ink-200 dark:hover:border-ink-600 dark:hover:bg-ink-700 dark:hover:text-white;
   }
 
   .btn-danger {
@@ -120,14 +280,14 @@
   }
 
   .btn-pdf {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-danger-500 to-rose-600 px-4 py-2.5
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-danger-500 to-danger-600 px-4 py-2.5
       text-sm font-semibold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:from-danger-400 hover:to-danger-500
       focus:outline-none focus:ring-4 focus:ring-danger-500/20 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .icon-btn {
     @apply inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-500 transition duration-200
-      hover:bg-ink-100 hover:text-ink-900 active:scale-95 dark:text-ink-400 dark:hover:bg-white/10 dark:hover:text-white;
+      hover:bg-ink-100 hover:text-ink-900 active:scale-95 dark:text-ink-400 dark:hover:bg-primary-500/15 dark:hover:text-white;
   }
 
   .section-label {
@@ -149,7 +309,7 @@
   }
 
   .skeleton {
-    @apply relative overflow-hidden rounded-xl bg-ink-200/70 dark:bg-white/[0.07];
+    @apply relative overflow-hidden rounded-xl bg-ink-200/70 dark:bg-ink-800;
   }
 
   .skeleton::after {
@@ -170,15 +330,15 @@
   }
 
   .table-modern thead th {
-    @apply border-b border-ink-200/80 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-ink-400 dark:border-white/10 dark:text-ink-500;
+    @apply border-b border-ink-200/80 px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-ink-400 dark:border-line dark:text-ink-500;
   }
 
   .table-modern tbody td {
-    @apply border-b border-ink-100 px-4 py-3.5 align-middle dark:border-white/[0.06];
+    @apply border-b border-ink-100 px-4 py-3.5 align-middle dark:border-line;
   }
 
   .table-modern tbody tr {
-    @apply transition-colors duration-200 hover:bg-primary-50/40 dark:hover:bg-white/[0.04];
+    @apply transition-colors duration-200 hover:bg-primary-50/40 dark:hover:bg-ink-800;
   }
 
   .scroll-thin {
@@ -202,4 +362,211 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ============================================================
+   Ajustes exclusivos do tema claro (nada aqui afeta .dark)
+   ============================================================ */
+:root:not(.dark) body {
+  background-image:
+    radial-gradient(60rem 32rem at 100% -10%, rgb(var(--color-primary-500) / 0.07), transparent 60%),
+    radial-gradient(48rem 28rem at -10% 15%, rgb(var(--color-lime) / 0.16), transparent 60%);
+}
+
+:root:not(.dark) input[type='checkbox'],
+:root:not(.dark) input[type='radio'] {
+  accent-color: rgb(var(--color-primary-500));
+}
+
+:root:not(.dark) select option,
+:root:not(.dark) select optgroup {
+  background-color: #ffffff;
+  color: #171717;
+}
+
+:root:not(.dark) .shadow-glow {
+  box-shadow: 0 12px 26px -12px rgb(var(--color-primary-500) / 0.45);
+}
+
+/* Ação positiva de destaque usa verde-limão com texto escuro. */
+:root:not(.dark) .btn-excel {
+  background-image: none;
+  background-color: rgb(var(--color-lime));
+  color: rgb(var(--color-ink-900));
+  box-shadow: 0 8px 20px -12px rgb(var(--color-lime) / 0.9);
+}
+:root:not(.dark) .btn-excel:hover {
+  background-color: rgb(var(--color-lime) / 0.85);
+  color: rgb(var(--color-ink-900));
+}
+
+/* Sidebar azul com itens em branco e seleção em verde-limão. */
+:root:not(.dark) .app-sidebar-shell {
+  border-color: rgb(var(--color-primary-800) / 0.5);
+}
+:root:not(.dark) .app-sidebar {
+  background: rgb(var(--color-primary-500));
+  color: #ffffff;
+}
+:root:not(.dark) .app-sidebar-divider {
+  border-color: rgb(255 255 255 / 0.18);
+}
+:root:not(.dark) .app-sidebar .app-sidebar-title,
+:root:not(.dark) .app-sidebar .app-sidebar-name {
+  color: #ffffff;
+}
+:root:not(.dark) .app-sidebar .app-sidebar-subtitle,
+:root:not(.dark) .app-sidebar .app-sidebar-role,
+:root:not(.dark) .app-sidebar .app-sidebar-label {
+  color: rgb(255 255 255 / 0.72);
+}
+:root:not(.dark) .app-sidebar .app-nav-item {
+  color: rgb(255 255 255 / 0.82);
+}
+:root:not(.dark) .app-sidebar .app-nav-item:hover {
+  background-color: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+:root:not(.dark) .app-sidebar .app-nav-icon {
+  color: rgb(255 255 255 / 0.9);
+}
+:root:not(.dark) .app-sidebar .app-nav-chevron {
+  color: rgb(255 255 255 / 0.9);
+}
+:root:not(.dark) .app-sidebar .app-nav-item-active,
+:root:not(.dark) .app-sidebar .app-nav-item-active:hover {
+  background-color: rgb(var(--color-lime));
+  color: rgb(var(--color-ink-900));
+  box-shadow: 0 6px 16px -10px rgb(var(--color-lime) / 0.8);
+}
+:root:not(.dark) .app-sidebar .app-nav-item-active .app-nav-icon,
+:root:not(.dark) .app-sidebar .app-nav-item-active .app-nav-chevron {
+  color: rgb(var(--color-ink-900));
+}
+:root:not(.dark) .app-sidebar .app-nav-item-active .app-nav-tile {
+  background-color: rgb(var(--color-primary-500) / 0.12);
+}
+:root:not(.dark) .app-sidebar .app-nav-bar {
+  background-color: rgb(var(--color-ink-900));
+}
+:root:not(.dark) .app-sidebar .app-sidebar-icon-btn {
+  color: rgb(255 255 255 / 0.85);
+}
+:root:not(.dark) .app-sidebar .app-sidebar-icon-btn:hover {
+  background-color: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+:root:not(.dark) .app-sidebar .app-sidebar-notice {
+  border-color: rgb(var(--color-lime) / 0.4);
+  background-color: rgb(var(--color-lime) / 0.12);
+  color: rgb(var(--color-lime));
+}
+
+/* ============================================================
+   Ajustes exclusivos do tema escuro (identidade: preto/areia/bordô)
+   ============================================================ */
+.dark .app-nav-item-active,
+.dark .app-nav-item-active:hover {
+  background-color: rgb(var(--color-primary-500));
+  color: #ffffff;
+}
+
+/* Sidebar escura: areia como contraste, bordô como seleção. */
+.dark .app-sidebar {
+  background-color: rgb(var(--color-sidebar));
+  color: rgb(var(--color-ink-200));
+}
+.dark .app-sidebar .app-nav-item {
+  color: rgb(var(--color-ink-200));
+}
+.dark .app-sidebar .app-nav-item:hover {
+  color: rgb(var(--color-ink-50));
+}
+.dark .app-sidebar .app-nav-icon,
+.dark .app-sidebar .app-nav-chevron {
+  color: rgb(var(--color-ink-200));
+}
+.dark .app-sidebar .app-sidebar-title,
+.dark .app-sidebar .app-sidebar-name {
+  color: rgb(var(--color-ink-200));
+}
+.dark .app-sidebar .app-sidebar-subtitle,
+.dark .app-sidebar .app-sidebar-role,
+.dark .app-sidebar .app-sidebar-label {
+  color: rgb(var(--color-ink-400));
+}
+.dark .app-sidebar-divider {
+  border-color: rgb(var(--color-line));
+}
+
+.dark .app-sidebar .app-nav-item-active .app-nav-bar {
+  background-color: rgb(var(--color-ink-200));
+}
+.dark .app-sidebar .app-nav-item-active .app-nav-tile {
+  background-color: rgb(var(--color-primary-500) / 0.15);
+}
+.dark .app-sidebar .app-nav-item-active .app-nav-icon,
+.dark .app-sidebar .app-nav-item-active .app-nav-chevron {
+  color: rgb(var(--color-ink-100));
+}
+
+/* Ação positiva no tema escuro: areia com texto escuro. */
+.dark .btn-excel {
+  background-image: none;
+  background-color: rgb(var(--color-ink-200));
+  color: rgb(var(--color-ink-950));
+  box-shadow: 0 8px 20px -12px rgb(var(--color-ink-200) / 0.9);
+}
+.dark .btn-excel:hover {
+  background-color: rgb(var(--color-ink-200) / 0.85);
+  color: rgb(var(--color-ink-950));
+}
+
+/* Dropdowns nativos no tema escuro. */
+.dark select option,
+.dark select optgroup {
+  background-color: rgb(var(--color-ink-800));
+  color: rgb(var(--color-ink-100));
+}
+
+/* ============================================================
+   Legenda do Gráfico de Rosca (somente esta seção)
+   ============================================================ */
+.category-legend-chart .recharts-legend-wrapper .recharts-default-legend {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  column-gap: 14px;
+  row-gap: 8px;
+  margin: 0 !important;
+  padding: 4px !important;
+}
+
+.category-legend-chart .recharts-default-legend .recharts-legend-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-right: 0 !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.category-legend-chart .recharts-legend-item svg {
+  flex-shrink: 0;
+  margin-right: 6px !important;
+}
+
+.category-legend-chart .recharts-legend-item-text {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  color: rgb(var(--color-ink-900)) !important;
+}
+
+.dark .category-legend-chart .recharts-legend-item-text {
+  color: rgb(var(--color-ink-100)) !important;
 }

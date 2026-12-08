@@ -21,7 +21,7 @@ Sistema web para registro e acompanhamento de despesas por equipe e categoria, c
 | `expense_attachments` | Metadados dos comprovantes (armazenamento privado, bucket `receipts`) |
 | `audit_logs` | Registro automático de criações, alterações e exclusões de despesas (trigger) |
 
-Segurança aplicada no banco: RLS habilitado em todas as tabelas, políticas por perfil (leitura para todos os autenticados; escrita em despesas apenas para `financeiro`/`admin`; gestão de equipes, categorias e usuários apenas para `admin`), auditoria automática via trigger e bucket de comprovantes privado.
+Segurança aplicada no banco: RLS habilitado em todas as tabelas, políticas por perfil (leitura para usuários ativos; escrita em despesas apenas para `financeiro`/`admin`; gestão de equipes, categorias e usuários apenas para `admin`), auditoria automática via trigger e bucket de comprovantes privado.
 
 ## Configuração do Supabase
 
@@ -95,15 +95,18 @@ supabase/
   migrations/       Migrações SQL aplicadas ao banco
 ```
 
-## Modo temporário sem autenticação
+## Segurança e controle de acesso
 
-Enquanto o login estiver com problemas, `AUTH_DISABLED` está como `true` em `src/context/AuthContext.tsx`: a rota `/` abre o Dashboard diretamente, `/login` não faz parte do fluxo e `ProtectedRoute` apenas renderiza as rotas. Os arquivos de autenticação foram preservados.
+O acesso é feito por autenticação real — não há modo anônimo. O RLS permanece habilitado em todas as tabelas e as políticas exigem usuário autenticado **e ativo**, inclusive para leitura.
 
-Para que o banco funcione sem sessão, aplique no Supabase a migration `supabase/migrations/20261201150000_temporary_no_auth_access.sql`. Sem ela, as políticas e os `GRANT`s originais (`TO authenticated`) bloqueiam: leitura/escrita de `profiles`, `teams`, `categories`, `expenses`, `expense_attachments`, upload/leitura/exclusão de comprovantes em `storage.objects` e as RPCs `admin_create_user`, `admin_set_user_role` e `admin_set_user_active`. Nenhuma chave `service_role` é utilizada.
+As migrations abaixo já foram aplicadas e validadas no Supabase deste projeto. Não é necessário reaplicá-las manualmente.
 
-A migration mantém o RLS ativo e não altera as políticas originais: adiciona políticas/grants apenas para `anon` nas operações usadas pela interface. Como não há `auth.uid()`, `created_by` e `uploaded_by` passam a aceitar nulo temporariamente.
+| Migration | Objetivo |
+| --- | --- |
+| `supabase/migrations/20261208120000_harden_rls_active_users.sql` | Cria `public.is_active_user()` e restringe a leitura de perfis, equipes, categorias, despesas, anexos, avisos/cobranças, preferências, notificações e Storage a usuários ativos. Também reduz privilégios desnecessários de `anon` e de `authenticated`. |
+| `supabase/migrations/20261208121000_harden_promote_first_admin.sql` | Corrige `public.promote_first_admin()` para exigir conta ativa e considerar apenas administradores ativos ao verificar se o bootstrap já foi realizado. |
 
-Para reativar o login: execute `supabase/revert_temporary_no_auth_access.sql`, reexecute `supabase/migrations/20261201141931_add_user_management.sql`, defina `AUTH_DISABLED = false` e restaure a rota `/login` em `src/App.tsx`.
+Com isso, um usuário desativado continua com sessão válida no Supabase Auth, mas não lê dados de negócio pela API; ele só consegue ler o próprio perfil, o que permite à interface exibir “Acesso desativado”. As funções `SECURITY DEFINER` também validam se a conta está ativa antes de retornar ou alterar dados.
 
 ## Roadmap de desenvolvimento
 

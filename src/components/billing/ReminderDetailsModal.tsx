@@ -185,13 +185,13 @@ export default function ReminderDetailsModal({
         {reminder.notes && (
           <div>
             <p className="label mb-2">Observações</p>
-            <p className="whitespace-pre-wrap rounded-xl border border-ink-200/70 bg-ink-50/60 px-4 py-3 text-sm leading-relaxed text-ink-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-ink-300">
+            <p className="whitespace-pre-wrap rounded-xl border border-ink-200/70 bg-ink-50/60 px-4 py-3 text-sm leading-relaxed text-ink-600 dark:border-line dark:bg-ink-800 dark:text-ink-300">
               {reminder.notes}
             </p>
           </div>
         )}
 
-        <div className="rounded-xl border border-ink-200/70 px-4 py-3 text-xs text-ink-500 dark:border-white/[0.08] dark:text-ink-400">
+        <div className="rounded-xl border border-ink-200/70 px-4 py-3 text-xs text-ink-500 dark:border-line dark:text-ink-400">
           <div className="flex flex-wrap gap-x-6 gap-y-1.5">
             <span>Criado em {formatDateTime(reminder.created_at)}</span>
             {creator && <span>por {creator}</span>}
@@ -216,7 +216,7 @@ interface InfoTileProps {
 
 function InfoTile({ icon: Icon, label, value, hint, tone }: InfoTileProps) {
   return (
-    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+    <div className="rounded-xl border border-ink-200/70 bg-white px-4 py-3 dark:border-line dark:bg-ink-800">
       <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-400 dark:text-ink-500">
         <Icon className="h-3.5 w-3.5" /> {label}
       </p>

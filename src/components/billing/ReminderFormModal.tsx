@@ -242,7 +242,7 @@ export default function ReminderFormModal({
           </div>
         </div>
 
-        <div className="flex items-start gap-2 rounded-xl border border-info-200/70 bg-info-50/60 px-3.5 py-3 text-xs leading-relaxed text-info-700 dark:border-info-500/20 dark:bg-info-500/10 dark:text-info-300">
+        <div className="flex items-start gap-2 rounded-xl border border-info-200/70 bg-info-50/60 px-3.5 py-3 text-xs leading-relaxed text-info-700 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-ink-200">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           O aviso concluído deixa de gerar alertas. O histórico permanece disponível.
         </div>

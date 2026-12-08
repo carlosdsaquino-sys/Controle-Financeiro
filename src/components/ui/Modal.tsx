@@ -112,7 +112,7 @@ export default function Modal({
         } ${closing ? 'animate-fade-out' : 'animate-fade-up'}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={`flex items-start gap-3 border-b border-ink-200/60 bg-gradient-to-r px-5 py-4 dark:border-white/10 ${style.soft}`}>
+        <div className={`flex items-start gap-3 border-b border-ink-200/60 bg-gradient-to-r px-5 py-4 dark:border-line ${style.soft}`}>
           <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-white/60 dark:ring-white/10 ${style.tile}`}>
             <Icon className="h-5 w-5" />
           </span>
@@ -141,7 +141,7 @@ export default function Modal({
         <div className="scroll-thin flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100 bg-ink-50/60 px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-100 bg-ink-50/60 px-5 py-4 dark:border-line dark:bg-ink-800">
             {footer}
           </div>
         )}

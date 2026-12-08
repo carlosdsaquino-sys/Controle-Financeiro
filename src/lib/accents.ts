@@ -11,8 +11,8 @@ interface AccentStyle {
 
 export const accentStyles: Record<Accent, AccentStyle> = {
   blue: {
-    tile: 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300',
-    text: 'text-primary-600 dark:text-primary-300',
+    tile: 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-ink-200',
+    text: 'text-primary-600 dark:text-ink-200',
     soft: 'from-primary-500/25 to-primary-500/0',
     bar: 'bg-primary-500',
     dot: 'bg-primary-500',
@@ -27,28 +27,28 @@ export const accentStyles: Record<Accent, AccentStyle> = {
     gradient: 'from-positive-500 to-positive-600',
   },
   orange: {
-    tile: 'bg-expense-100 text-expense-700 dark:bg-expense-500/15 dark:text-expense-300',
-    text: 'text-expense-700 dark:text-expense-300',
-    soft: 'from-expense-500/25 to-expense-500/0',
-    bar: 'bg-expense-500',
-    dot: 'bg-expense-500',
-    gradient: 'from-expense-500 to-expense-600',
+    tile: 'bg-expense-100 text-expense-700 dark:bg-primary-500/15 dark:text-ink-200',
+    text: 'text-expense-700 dark:text-ink-200',
+    soft: 'from-expense-500/25 to-expense-500/0 dark:from-primary-500/15 dark:to-transparent',
+    bar: 'bg-expense-500 dark:bg-primary-500',
+    dot: 'bg-expense-500 dark:bg-primary-500',
+    gradient: 'from-expense-500 to-expense-600 dark:from-primary-500 dark:to-primary-600',
   },
   purple: {
-    tile: 'bg-report-100 text-report-700 dark:bg-report-500/15 dark:text-report-300',
-    text: 'text-report-700 dark:text-report-300',
-    soft: 'from-report-500/25 to-report-500/0',
-    bar: 'bg-report-500',
-    dot: 'bg-report-500',
-    gradient: 'from-report-500 to-report-600',
+    tile: 'bg-report-100 text-report-700 dark:bg-primary-500/15 dark:text-ink-200',
+    text: 'text-report-700 dark:text-ink-200',
+    soft: 'from-report-500/25 to-report-500/0 dark:from-primary-500/15 dark:to-transparent',
+    bar: 'bg-report-500 dark:bg-primary-500',
+    dot: 'bg-report-500 dark:bg-primary-500',
+    gradient: 'from-report-500 to-report-600 dark:from-primary-500 dark:to-primary-600',
   },
   cyan: {
-    tile: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300',
-    text: 'text-info-700 dark:text-info-300',
-    soft: 'from-info-500/25 to-info-500/0',
-    bar: 'bg-info-500',
-    dot: 'bg-info-500',
-    gradient: 'from-info-500 to-info-600',
+    tile: 'bg-info-100 text-info-700 dark:bg-primary-500/15 dark:text-ink-200',
+    text: 'text-info-700 dark:text-ink-200',
+    soft: 'from-info-500/25 to-info-500/0 dark:from-primary-500/15 dark:to-transparent',
+    bar: 'bg-info-500 dark:bg-primary-500',
+    dot: 'bg-info-500 dark:bg-primary-500',
+    gradient: 'from-info-500 to-info-600 dark:from-primary-500 dark:to-primary-600',
   },
   red: {
     tile: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-300',
@@ -60,12 +60,17 @@ export const accentStyles: Record<Accent, AccentStyle> = {
   },
 };
 
-export function colorForName(name: string): string {
+function nameHash(name: string): number {
   let hash = 0;
   for (let i = 0; i < name.length; i += 1) {
     hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
   }
-  return chartPalette[hash % chartPalette.length];
+  return hash;
+}
+
+// Paleta usada pelo PDF (sempre a mesma, independente do tema da interface).
+export function colorForName(name: string): string {
+  return chartPalette[nameHash(name) % chartPalette.length];
 }
 
 export const chartPalette = [
@@ -80,3 +85,30 @@ export const chartPalette = [
   '#fbbf24',
   '#0ea5e9',
 ];
+
+// Paleta da interface: resolve via variáveis CSS, acompanhando a troca de tema
+// sem exigir re-render e sem alterar as cores do tema escuro.
+function themedColor(index: number): string {
+  return `rgb(var(--chart-${(index % chartPalette.length) + 1}))`;
+}
+
+export function themedColorAlpha(index: number, alpha: number): string {
+  return `rgb(var(--chart-${(index % chartPalette.length) + 1}) / ${alpha})`;
+}
+
+export function themedColorForName(name: string): string {
+  return themedColor(nameHash(name));
+}
+
+export function themedColorForNameAlpha(name: string, alpha: number): string {
+  return themedColorAlpha(nameHash(name), alpha);
+}
+
+export const chartColors = {
+  tick: 'rgb(var(--chart-tick))',
+  line1: 'rgb(var(--chart-line-1))',
+  line2: 'rgb(var(--chart-line-2))',
+  tooltipBorder: 'rgb(var(--chart-tooltip-border) / 0.25)',
+  grid: 'rgb(var(--chart-tooltip-border) / 0.22)',
+  tooltipShadow: 'var(--chart-tooltip-shadow)',
+};

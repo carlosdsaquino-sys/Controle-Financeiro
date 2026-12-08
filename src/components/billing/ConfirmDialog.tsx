@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+﻿import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, X, type LucideIcon } from 'lucide-react';
 
@@ -41,7 +41,7 @@ export default function ConfirmDialog({
   const iconTone =
     tone === 'danger'
       ? 'bg-danger-100 text-danger-600 dark:bg-danger-500/15 dark:text-danger-300'
-      : 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300';
+      : 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-ink-200';
 
   return createPortal(
     <div

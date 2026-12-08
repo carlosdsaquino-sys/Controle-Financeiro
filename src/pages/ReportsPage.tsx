@@ -10,11 +10,9 @@ import {
   Tags,
   Users,
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { supabase } from '@/lib/supabase';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { exportExpensesReportPdf } from '@/lib/pdfReport';
-import { colorForName } from '@/lib/accents';
+import { themedColorForName } from '@/lib/accents';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
 import Skeleton from '@/components/ui/Skeleton';
@@ -164,7 +162,8 @@ export default function ReportsPage() {
     return null;
   }
 
-  function exportExcel() {
+  async function exportExcel() {
+    const XLSX = await import('xlsx');
     const sheet = XLSX.utils.json_to_sheet(reportRows);
     sheet['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 20 }, { wch: 20 }, { wch: 14 }];
     const summary = XLSX.utils.json_to_sheet(
@@ -176,7 +175,8 @@ export default function ReportsPage() {
     XLSX.writeFile(book, 'relatorio-despesas.xlsx');
   }
 
-  function exportPdf() {
+  async function exportPdf() {
+    const { exportExpensesReportPdf } = await import('@/lib/pdfReport');
     const teamLabel = filters.teamId
       ? teams.find((team) => team.id === filters.teamId)?.name ?? 'Equipe selecionada'
       : 'Todas as equipes';
@@ -239,7 +239,7 @@ export default function ReportsPage() {
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 ${
                 activePreset() === preset.id
                   ? 'bg-gradient-to-r from-report-500 to-report-600 text-white shadow-soft'
-                  : 'border border-ink-200 bg-white text-ink-500 hover:border-report-300 hover:text-report-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-ink-400 dark:hover:text-report-300'
+                  : 'border border-ink-200 bg-white text-ink-500 hover:border-report-300 hover:text-report-700 dark:border-line dark:bg-ink-800 dark:text-ink-400 dark:hover:text-report-300'
               }`}
             >
               {preset.label}
@@ -281,8 +281,8 @@ export default function ReportsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300">
+          <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-primary-500/15 dark:text-ink-200">
               <Users className="h-4 w-4" />
             </span>
             <h2 className="font-display text-base font-bold text-ink-900 dark:text-white">Resumo por equipe</h2>
@@ -314,7 +314,7 @@ export default function ReportsPage() {
         </section>
 
         <section className="card overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+          <div className="flex items-center gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-positive-100 text-positive-700 dark:bg-positive-500/15 dark:text-positive-300">
               <Tags className="h-4 w-4" />
             </span>
@@ -337,7 +337,7 @@ export default function ReportsPage() {
                     <tr key={c.name}>
                       <td>
                         <span className="inline-flex items-center gap-2 font-semibold text-ink-800 dark:text-ink-100">
-                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colorForName(c.name) }} />
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: themedColorForName(c.name) }} />
                           {c.name}
                         </span>
                       </td>
@@ -353,12 +353,12 @@ export default function ReportsPage() {
       </div>
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <div>
             <p className="section-label">Detalhamento</p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Comparativo entre equipes</h2>
           </div>
-          <span className="tag bg-report-50 text-report-700 dark:bg-report-500/10 dark:text-report-300">
+          <span className="tag bg-report-50 text-report-700 dark:bg-primary-500/10 dark:text-ink-200">
             {formatCurrency(total)}
           </span>
         </div>
@@ -391,9 +391,9 @@ export default function ReportsPage() {
       </section>
 
       <section className="card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+        <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <h2 className="font-display text-base font-bold text-ink-900 dark:text-white">Detalhamento dos lançamentos</h2>
-          <span className="text-sm font-bold text-report-700 tabular-nums dark:text-report-300">{formatCurrency(total)}</span>
+          <span className="text-sm font-bold text-report-700 tabular-nums dark:text-ink-200">{formatCurrency(total)}</span>
         </div>
         {loading ? (
           <div className="space-y-3 p-5">
@@ -430,7 +430,7 @@ export default function ReportsPage() {
                     <td className="whitespace-nowrap text-ink-500 dark:text-ink-400">{e.team?.name ?? '—'}</td>
                     <td>
                       <span className="inline-flex items-center gap-2 whitespace-nowrap text-ink-500 dark:text-ink-400">
-                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: colorForName(e.category?.name ?? 'Outros') }} />
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: themedColorForName(e.category?.name ?? 'Outros') }} />
                         {e.category?.name ?? 'Outros'}
                       </span>
                     </td>

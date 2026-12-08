@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import Skeleton from '@/components/ui/Skeleton';
-import { useAuth } from '@/context/AuthContext';
-import { useNotifications } from '@/context/NotificationsContext';
+import { useAuth } from '@/context/auth';
+import { useNotifications } from '@/context/notifications';
 import { REMINDER_KIND_ICON, REMINDER_KIND_TONE } from '@/lib/billingIcons';
 import {
   loadBillingSummary,
@@ -75,21 +75,21 @@ const CATEGORY_ROWS: CategoryRow[] = [
     label: 'Boletos',
     icon: REMINDER_KIND_ICON.boleto,
     tone: REMINDER_KIND_TONE.boleto,
-    dot: 'bg-report-500',
+    dot: 'bg-report-500 dark:bg-primary-500',
   },
   {
     value: 'invoice',
     label: 'Notas fiscais',
     icon: REMINDER_KIND_ICON.invoice,
     tone: REMINDER_KIND_TONE.invoice,
-    dot: 'bg-info-500',
+    dot: 'bg-info-500 dark:bg-primary-500',
   },
   {
     value: 'charges',
     label: 'Cobranças',
     icon: ReceiptText,
     tone: REMINDER_KIND_TONE.collect,
-    dot: 'bg-expense-500',
+    dot: 'bg-expense-500 dark:bg-primary-500',
   },
   {
     value: 'other',
@@ -116,7 +116,7 @@ function SummaryCard({
   const style = accentStyles[accent];
 
   return (
-    <div className="rounded-2xl border border-ink-200/80 bg-white/80 p-4 shadow-sm dark:border-white/[0.08] dark:bg-white/[0.03]">
+    <div className="rounded-2xl border border-ink-200/80 bg-white/80 p-4 shadow-sm dark:border-line dark:bg-ink-800">
       <div className="flex items-start gap-3">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${style.tile}`}>
           <Icon className="h-5 w-5" />
@@ -275,7 +275,7 @@ export default function BillingSummaryPopup() {
                       key={row.value}
                       type="button"
                       onClick={() => goTo(`/avisos?category=${row.value}`)}
-                      className="group flex w-full items-center gap-3 rounded-xl border border-ink-200/70 bg-white/60 px-3 py-2.5 text-left transition hover:border-primary-300 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:border-white/[0.08] dark:bg-white/[0.02] dark:hover:border-primary-500/40 dark:hover:bg-primary-500/[0.06]"
+                      className="group flex w-full items-center gap-3 rounded-xl border border-ink-200/70 bg-white/60 px-3 py-2.5 text-left transition hover:border-primary-300 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 dark:border-line dark:bg-ink-800 dark:hover:border-primary-500/40 dark:hover:bg-primary-500/[0.06]"
                     >
                       <span
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${row.tone}`}

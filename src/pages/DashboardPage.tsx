@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar as BarShape,
   BarChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   PieChart,
   Pie,
   ResponsiveContainer,
@@ -27,8 +27,9 @@ import {
   Users,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useTheme } from '@/context/theme';
 import { formatCurrency, monthLabel } from '@/lib/format';
-import { chartPalette, colorForName } from '@/lib/accents';
+import { chartColors, themedColorAlpha, themedColorForName } from '@/lib/accents';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
 import Skeleton from '@/components/ui/Skeleton';
@@ -42,14 +43,14 @@ interface DashboardData {
 
 const tooltipStyle = {
   borderRadius: 14,
-  border: '1px solid rgba(148, 163, 184, 0.25)',
-  boxShadow: '0 16px 32px -20px rgba(15, 23, 42, 0.6)',
+  border: `1px solid ${chartColors.tooltipBorder}`,
+  boxShadow: chartColors.tooltipShadow,
   fontSize: 12,
   padding: '10px 12px',
 };
 
 const labelStyle = {
-  color: '#697485',
+  color: chartColors.tick,
   fontSize: 10,
   fontWeight: 700,
   letterSpacing: '0.12em',
@@ -57,6 +58,7 @@ const labelStyle = {
 };
 
 export default function DashboardPage() {
+  const { theme } = useTheme();
   const [data, setData] = useState<DashboardData>({ expenses: [], teamCount: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -141,6 +143,61 @@ export default function DashboardPage() {
       });
   }, [data.expenses]);
 
+  // Gráfico de Tendência — cores próprias deste componente, por tema.
+  const isDark = theme === 'dark';
+
+  const trend = isDark
+    ? {
+        accent: '#72021C',
+        grid: '#303030',
+        tick: '#A8A29E',
+        areaTopOpacity: 0.38,
+        dotFill: '#151515',
+        activeDotStroke: '#FFFFFF',
+        tooltipStyle: {
+          borderRadius: 14,
+          border: '1px solid #303030',
+          backgroundColor: '#151515',
+          color: '#FFFFFF',
+          boxShadow: '0 16px 32px -20px rgba(0, 0, 0, 0.9)',
+          fontSize: 12,
+          padding: '10px 12px',
+        },
+        labelStyle: {
+          color: '#ECD3B4',
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase' as const,
+        },
+        itemStyle: { color: '#FFFFFF', fontWeight: 600 },
+      }
+    : {
+        accent: '#0231CC',
+        grid: '#E5E7EB',
+        tick: '#6B7280',
+        areaTopOpacity: 0.22,
+        dotFill: '#FFFFFF',
+        activeDotStroke: '#FFFFFF',
+        tooltipStyle: {
+          borderRadius: 14,
+          border: '1px solid #E5E7EB',
+          backgroundColor: '#FFFFFF',
+          color: '#171717',
+          boxShadow: '0 16px 32px -20px rgba(15, 23, 42, 0.28)',
+          fontSize: 12,
+          padding: '10px 12px',
+        },
+        labelStyle: {
+          color: '#6B7280',
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase' as const,
+        },
+        itemStyle: { color: '#171717', fontWeight: 600 },
+      };
+
   const header = (
     <PageHeader
       title="Dashboard"
@@ -149,7 +206,7 @@ export default function DashboardPage() {
       accent="blue"
       eyebrow="Visão geral"
       actions={
-        <div className="inline-flex rounded-xl border border-ink-200 bg-white/80 p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.04]">
+        <div className="inline-flex rounded-xl border border-ink-200 bg-white/80 p-1 shadow-sm dark:border-line dark:bg-ink-800">
           {(['month', 'year'] as const).map((p) => (
             <button
               key={p}
@@ -157,7 +214,7 @@ export default function DashboardPage() {
               className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-200 ${
                 period === p
                   ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-glow'
-                  : 'text-ink-500 hover:bg-ink-50 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-white/10 dark:hover:text-white'
+                  : 'text-ink-500 hover:bg-ink-50 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-700 dark:hover:text-white'
               }`}
             >
               {p === 'month' ? <CalendarDays className="h-4 w-4" /> : <CalendarRange className="h-4 w-4" />}
@@ -215,13 +272,13 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card overflow-hidden p-5">
+        <section className="card category-legend-chart overflow-hidden p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="section-label">Análise</p>
               <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Gastos por categoria</h2>
             </div>
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-report-100 text-report-600 dark:bg-report-500/15 dark:text-report-300">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-report-100 text-report-600 dark:bg-primary-500/15 dark:text-ink-200">
               <PieIcon className="h-4 w-4" />
             </span>
           </div>
@@ -249,11 +306,11 @@ export default function DashboardPage() {
                     animationEasing="ease-out"
                   >
                     {byCategory.map((entry) => (
-                      <Cell key={entry.name} fill={colorForName(entry.name)} />
+                      <Cell key={entry.name} fill={themedColorForName(entry.name)} />
                     ))}
                   </Pie>
                   <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={tooltipStyle} labelStyle={labelStyle} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+                  <Legend iconType="circle" iconSize={10} wrapperStyle={{ paddingTop: 10 }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -266,7 +323,7 @@ export default function DashboardPage() {
               <p className="section-label">Comparativo</p>
               <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Gastos por equipe</h2>
             </div>
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-300">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-primary-500/15 dark:text-ink-200">
               <BarChart3 className="h-4 w-4" />
             </span>
           </div>
@@ -282,18 +339,18 @@ export default function DashboardPage() {
             <div className="mt-4 h-[290px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={byTeam} barSize={38} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="rgba(148,163,184,0.22)" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8d97a8' }} />
-                  <YAxis axisLine={false} tickLine={false} width={62} tick={{ fontSize: 11, fill: '#8d97a8' }} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke={chartColors.grid} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: chartColors.tick }} />
+                  <YAxis axisLine={false} tickLine={false} width={62} tick={{ fontSize: 11, fill: chartColors.tick }} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(6, 182, 212, 0.08)' }}
+                    cursor={{ fill: themedColorAlpha(4, 0.08) }}
                     formatter={(v: number) => formatCurrency(v)}
                     contentStyle={tooltipStyle}
                     labelStyle={labelStyle}
                   />
                   <BarShape dataKey="value" radius={[8, 8, 4, 4]} animationDuration={700} animationEasing="ease-out">
                     {byTeam.map((entry, i) => (
-                      <Cell key={entry.name} fill={chartPalette[(i + 3) % chartPalette.length]} />
+                      <Cell key={entry.name} fill={themedColorAlpha(i + 3, 1)} />
                     ))}
                   </BarShape>
                 </BarChart>
@@ -309,7 +366,7 @@ export default function DashboardPage() {
             <p className="section-label">Tendência</p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Evolução mensal</h2>
           </div>
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-ink-200">
             <LineIcon className="h-4 w-4" />
           </span>
         </div>
@@ -324,45 +381,60 @@ export default function DashboardPage() {
         ) : (
           <div className="mt-4 h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={monthly} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+              <AreaChart data={monthly} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="monthlyLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#8b5cf6" />
-                    <stop offset="100%" stopColor="#06b6d4" />
+                  <linearGradient id="trendAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={trend.accent} stopOpacity={trend.areaTopOpacity} />
+                    <stop offset="100%" stopColor={trend.accent} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="rgba(148,163,184,0.22)" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8d97a8' }} />
-                <YAxis axisLine={false} tickLine={false} width={62} tick={{ fontSize: 11, fill: '#8d97a8' }} />
-                <Tooltip
-                  formatter={(v: number) => formatCurrency(v)}
-                  contentStyle={tooltipStyle}
-                  labelStyle={labelStyle}
-                  cursor={{ stroke: 'rgba(139, 92, 246, 0.35)', strokeDasharray: '4 4' }}
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke={trend.grid} />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: trend.tick }}
+                  tickMargin={8}
                 />
-                <Line
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={62}
+                  tick={{ fontSize: 11, fill: trend.tick }}
+                />
+                <Tooltip
+                  formatter={(v: number) => [formatCurrency(v), 'Valor']}
+                  labelFormatter={(label) => String(label)}
+                  contentStyle={trend.tooltipStyle}
+                  labelStyle={trend.labelStyle}
+                  itemStyle={trend.itemStyle}
+                  cursor={{ stroke: trend.accent, strokeOpacity: 0.25, strokeDasharray: '4 4' }}
+                />
+                <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="url(#monthlyLine)"
+                  stroke={trend.accent}
                   strokeWidth={3}
-                  dot={{ r: 4, fill: '#fff', stroke: '#8b5cf6', strokeWidth: 2 }}
-                  activeDot={{ r: 6, fill: '#8b5cf6', stroke: '#fff', strokeWidth: 3 }}
+                  fill="url(#trendAreaGradient)"
+                  fillOpacity={1}
+                  dot={{ r: 4, fill: trend.dotFill, stroke: trend.accent, strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: trend.accent, stroke: trend.activeDotStroke, strokeWidth: 3 }}
                   animationDuration={800}
                   animationEasing="ease-out"
                 />
-              </LineChart>
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
       </section>
 
       <section className="card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-white/[0.06]">
+        <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <div>
             <p className="section-label">Mais recentes</p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Últimos lançamentos</h2>
           </div>
-          <span className="tag bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300">
+          <span className="tag bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-ink-200">
             {data.expenses.length} no ano
           </span>
         </div>
@@ -396,7 +468,7 @@ export default function DashboardPage() {
                     <td className="whitespace-nowrap text-ink-500 dark:text-ink-400">{exp.team?.name ?? '—'}</td>
                     <td>
                       <span className="inline-flex items-center gap-2 whitespace-nowrap text-ink-500 dark:text-ink-400">
-                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: colorForName(exp.category?.name ?? 'Outros') }} />
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: themedColorForName(exp.category?.name ?? 'Outros') }} />
                         {exp.category?.name ?? 'Outros'}
                       </span>
                     </td>
