@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -94,14 +94,14 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md animate-fade-up">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="relative grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-glow">
-            <Wallet className="h-8 w-8" />
+            <img src="/logo-zuno.png" alt="ZUNO" className="h-16 w-16 rounded-3xl object-contain" />
             <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-[3px] border-ink-50 bg-primary-400 dark:border-ink-950 dark:bg-primary-500" />
           </div>
           <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.25em] text-primary-600 dark:text-ink-200">
-            Finanças
+            Controle Financeiro
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
-            Controle Financeiro
+            ZUNO
           </h1>
           <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400">
             Acesse com suas credenciais corporativas

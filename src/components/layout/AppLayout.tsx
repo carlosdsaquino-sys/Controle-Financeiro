@@ -14,7 +14,6 @@ import {
   Sun,
   Tags,
   Users,
-  Wallet,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
@@ -323,7 +322,7 @@ export default function AppLayout() {
               aria-describedby="nav-tooltip-logo"
               className="group relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-500 via-report-500 to-info-500 dark:from-primary-500 dark:via-primary-600 dark:to-primary-500 text-white shadow-sm transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-primary-500/20"
             >
-              <Wallet className="h-[18px] w-[18px]" />
+              <img src="/logo-zuno.png" alt="" aria-hidden="true" className="h-9 w-9 rounded-xl object-contain" />
               <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-2 border-white bg-positive-400 dark:border-ink-900" />
               <span role="tooltip" id="nav-tooltip-logo" className={TOOLTIP_CLASSES}>
                 Expandir menu
@@ -331,17 +330,17 @@ export default function AppLayout() {
             </button>
           ) : (
             <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-500 via-report-500 to-info-500 dark:from-primary-500 dark:via-primary-600 dark:to-primary-500 text-white shadow-sm">
-              <Wallet className="h-[18px] w-[18px]" />
+              <img src="/logo-zuno.png" alt="ZUNO" className="h-9 w-9 rounded-xl object-contain" />
               <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-2 border-white bg-positive-400 dark:border-ink-900" />
             </span>
           )}
           {!collapsedView && (
             <div className="min-w-0 flex-1">
               <p className="app-sidebar-title truncate font-display text-[13px] font-semibold leading-tight text-ink-900 dark:text-white">
-                Controle Financeiro
+                ZUNO
               </p>
               <p className="app-sidebar-subtitle truncate text-[11px] leading-tight text-ink-400 dark:text-ink-500">
-                Gestão de despesas
+                Controle Financeiro
               </p>
             </div>
           )}
