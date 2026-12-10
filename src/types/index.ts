@@ -27,11 +27,36 @@ export interface Category {
   updated_at: string;
 }
 
+export interface Location {
+  id: string;
+  name: string;
+  description: string | null;
+  active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  updated_by: string | null;
+}
+
+export interface LocationExpenseCategorySummary {
+  category_id: string | null;
+  name: string;
+  total: number;
+  count: number;
+}
+
+export interface LocationExpenseSummary {
+  total: number;
+  count: number;
+  by_category: LocationExpenseCategorySummary[];
+}
+
 export interface Expense {
   id: string;
   expense_date: string;
   category_id: string;
   team_id: string;
+  location_id: string | null;
   description: string;
   amount: number;
   created_by: string;
@@ -41,7 +66,9 @@ export interface Expense {
   deleted_at: string | null;
   category?: Pick<Category, 'id' | 'name'>;
   team?: Pick<Team, 'id' | 'name'>;
+  location?: Pick<Location, 'id' | 'name' | 'active'> | null;
   profiles?: Pick<Profile, 'id' | 'full_name'> | null;
+  creator?: Pick<Profile, 'id' | 'full_name'> | null;
 }
 
 export interface ExpenseAttachment {

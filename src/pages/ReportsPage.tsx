@@ -7,6 +7,7 @@ import {
   FileSearch,
   FileSpreadsheet,
   Layers3,
+  MapPin,
   Tags,
   Users,
 } from 'lucide-react';
@@ -17,18 +18,19 @@ import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
 import Skeleton from '@/components/ui/Skeleton';
 import StatCard from '@/components/ui/StatCard';
-import type { Category, Expense, Team } from '@/types';
+import type { Category, Expense, Location, Team } from '@/types';
 
 interface Filters {
   from: string;
   to: string;
   teamId: string;
   categoryId: string;
+  locationId: string;
 }
 
 type Preset = 'month' | 'quarter' | 'year' | 'all';
 
-const emptyFilters: Filters = { from: '', to: '', teamId: '', categoryId: '' };
+const emptyFilters: Filters = { from: '', to: '', teamId: '', categoryId: '', locationId: '' };
 
 function toIso(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -63,18 +65,21 @@ export default function ReportsPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [teams, setTeams] = useState<Pick<Team, 'id' | 'name'>[]>([]);
   const [categories, setCategories] = useState<Pick<Category, 'id' | 'name'>[]>([]);
+  const [locations, setLocations] = useState<Pick<Location, 'id' | 'name' | 'active'>[]>([]);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
-      const [teamsRes, catsRes] = await Promise.all([
+      const [teamsRes, catsRes, locationsRes] = await Promise.all([
         supabase.from('teams').select('id, name').order('name'),
         supabase.from('categories').select('id, name').order('name'),
+        supabase.from('locations').select('id, name, active').order('name'),
       ]);
       if (teamsRes.data) setTeams(teamsRes.data);
       if (catsRes.data) setCategories(catsRes.data);
+      if (locationsRes.data) setLocations(locationsRes.data as Pick<Location, 'id' | 'name' | 'active'>[]);
     })();
   }, []);
 
@@ -83,7 +88,7 @@ export default function ReportsPage() {
     let query = supabase
       .from('expenses')
       .select(
-        'id, expense_date, description, amount, team_id, category_id, created_at, updated_at, deleted_at, team:teams(id, name), category:categories(id, name)',
+        'id, expense_date, description, amount, team_id, category_id, location_id, created_at, updated_at, deleted_at, team:teams(id, name), category:categories(id, name), location:locations(id, name, active)',
       )
       .is('deleted_at', null)
       .order('expense_date', { ascending: false });
@@ -92,6 +97,7 @@ export default function ReportsPage() {
     if (filters.to) query = query.lte('expense_date', filters.to);
     if (filters.teamId) query = query.eq('team_id', filters.teamId);
     if (filters.categoryId) query = query.eq('category_id', filters.categoryId);
+    if (filters.locationId) query = query.eq('location_id', filters.locationId);
 
     const { data, error: err } = await query;
     if (err) setError('Não foi possível carregar o relatório.');
@@ -130,6 +136,18 @@ export default function ReportsPage() {
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
   }, [expenses]);
 
+  const byLocation = useMemo(() => {
+    const map = new Map<string, { name: string; total: number; count: number }>();
+    expenses.forEach((e) => {
+      const key = e.location_id ?? 'none';
+      const entry = map.get(key) ?? { name: e.location?.name ?? 'Sem local', total: 0, count: 0 };
+      entry.total += Number(e.amount);
+      entry.count += 1;
+      map.set(key, entry);
+    });
+    return Array.from(map.values()).sort((a, b) => b.total - a.total);
+  }, [expenses]);
+
   const total = useMemo(() => expenses.reduce((s, e) => s + Number(e.amount), 0), [expenses]);
 
   const reportRows = useMemo(
@@ -138,6 +156,7 @@ export default function ReportsPage() {
         Data: e.expense_date.split('-').reverse().join('/'),
         Descrição: e.description,
         Equipe: e.team?.name ?? '',
+        Local: e.location?.name ?? 'Sem local',
         Categoria: e.category?.name ?? '',
         Valor: Number(e.amount),
       })),
@@ -165,13 +184,17 @@ export default function ReportsPage() {
   async function exportExcel() {
     const XLSX = await import('xlsx');
     const sheet = XLSX.utils.json_to_sheet(reportRows);
-    sheet['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 20 }, { wch: 20 }, { wch: 14 }];
-    const summary = XLSX.utils.json_to_sheet(
+    sheet['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 20 }, { wch: 22 }, { wch: 20 }, { wch: 14 }];
+    const teamSummary = XLSX.utils.json_to_sheet(
       byTeam.map((t) => ({ Equipe: t.name, Lançamentos: t.count, Total: Number(t.total.toFixed(2)) })),
+    );
+    const locationSummary = XLSX.utils.json_to_sheet(
+      byLocation.map((l) => ({ Local: l.name, Lançamentos: l.count, Total: Number(l.total.toFixed(2)) })),
     );
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, 'Lançamentos');
-    XLSX.utils.book_append_sheet(book, summary, 'Resumo por equipe');
+    XLSX.utils.book_append_sheet(book, teamSummary, 'Resumo por equipe');
+    XLSX.utils.book_append_sheet(book, locationSummary, 'Resumo por local');
     XLSX.writeFile(book, 'relatorio-despesas.xlsx');
   }
 
@@ -183,15 +206,21 @@ export default function ReportsPage() {
     const categoryLabel = filters.categoryId
       ? categories.find((category) => category.id === filters.categoryId)?.name ?? 'Categoria selecionada'
       : 'Todas as categorias';
+    const locationLabel = filters.locationId
+      ? locations.find((location) => location.id === filters.locationId)?.name ?? 'Local selecionado'
+      : 'Todos os locais';
 
     exportExpensesReportPdf({
       expenses,
       byTeam,
       byCategory,
+      byLocation,
       total,
       periodLabel: describePeriod(filters.from, filters.to),
       teamLabel,
       categoryLabel,
+      locationLabel,
+      includeLocationColumn: true,
     });
   }
 
@@ -246,7 +275,7 @@ export default function ReportsPage() {
             </button>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <div className="relative">
             <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-report-500" />
             <input type="date" className="input pl-9" title="Data inicial" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
@@ -267,6 +296,17 @@ export default function ReportsPage() {
             <select className="input appearance-none pl-9" value={filters.categoryId} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}>
               <option value="">Todas as categorias</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div className="relative">
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-info-500" />
+            <select className="input appearance-none pl-9" value={filters.locationId} onChange={(e) => setFilters({ ...filters, locationId: e.target.value })}>
+              <option value="">Todos os locais</option>
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}{location.active ? '' : ' (inativo)'}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -354,6 +394,51 @@ export default function ReportsPage() {
 
       <section className="card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-info-100 text-info-700 dark:bg-primary-500/15 dark:text-ink-200">
+              <MapPin className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="section-label">Locais</p>
+              <h2 className="mt-1 font-display text-base font-bold text-ink-900 dark:text-white">Resumo por local</h2>
+            </div>
+          </div>
+          <span className="tag bg-info-50 text-info-700 dark:bg-primary-500/10 dark:text-ink-200">
+            {byLocation.length} local(is) no filtro
+          </span>
+        </div>
+        {byLocation.length === 0 ? (
+          <EmptyState icon={MapPin} title="Sem locais no filtro" description="Nenhum lançamento foi encontrado para este período." accent="cyan" compact />
+        ) : (
+          <div className="scroll-thin overflow-x-auto">
+            <table className="table-modern">
+              <thead>
+                <tr>
+                  <th>Local</th>
+                  <th className="text-right">Lançamentos</th>
+                  <th className="text-right">Total</th>
+                  <th className="text-right">Participação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byLocation.map((location) => (
+                  <tr key={location.name}>
+                    <td className="font-semibold text-ink-800 dark:text-ink-100">{location.name}</td>
+                    <td className="text-right text-ink-500 tabular-nums dark:text-ink-400">{location.count}</td>
+                    <td className="text-right font-display font-bold text-expense-600 tabular-nums dark:text-expense-300">{formatCurrency(location.total)}</td>
+                    <td className="text-right text-ink-500 tabular-nums dark:text-ink-400">
+                      {total > 0 ? `${((location.total / total) * 100).toFixed(1)}%` : '0%'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 dark:border-line">
           <div>
             <p className="section-label">Detalhamento</p>
             <h2 className="mt-1 font-display text-lg font-bold text-ink-900 dark:text-white">Comparativo entre equipes</h2>
@@ -410,12 +495,13 @@ export default function ReportsPage() {
           <EmptyState icon={FileSearch} title="Nenhum lançamento nos filtros" description="Experimente ampliar o período ou remover algum filtro." accent="purple" compact />
         ) : (
           <div className="scroll-thin overflow-x-auto">
-            <table className="table-modern min-w-[720px]">
+            <table className="table-modern min-w-[880px]">
               <thead>
                 <tr>
                   <th>Data</th>
                   <th>Descrição</th>
                   <th>Equipe</th>
+                  <th>Local</th>
                   <th>Categoria</th>
                   <th className="text-right">Valor</th>
                 </tr>
@@ -428,6 +514,16 @@ export default function ReportsPage() {
                     </td>
                     <td className="max-w-[280px] truncate font-medium text-ink-800 dark:text-ink-100">{e.description}</td>
                     <td className="whitespace-nowrap text-ink-500 dark:text-ink-400">{e.team?.name ?? '—'}</td>
+                    <td className="whitespace-nowrap text-ink-500 dark:text-ink-400">
+                      {e.location ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-info-500" />
+                          {e.location.name}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-ink-400 dark:text-ink-500">Sem local</span>
+                      )}
+                    </td>
                     <td>
                       <span className="inline-flex items-center gap-2 whitespace-nowrap text-ink-500 dark:text-ink-400">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: themedColorForName(e.category?.name ?? 'Outros') }} />

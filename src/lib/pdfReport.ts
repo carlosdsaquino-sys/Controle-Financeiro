@@ -16,11 +16,21 @@ export interface ExpensesReportInput {
   expenses: Expense[];
   byTeam: ReportGroupSummary[];
   byCategory: ReportGroupSummary[];
+  byLocation?: ReportGroupSummary[];
   total: number;
   periodLabel: string;
   teamLabel: string;
   categoryLabel: string;
+  locationLabel?: string;
+  title?: string;
+  includeLocationColumn?: boolean;
+  includeResponsibleColumn?: boolean;
+  filename?: string;
   generatedAt?: Date;
+}
+
+function reportTitle(input: ExpensesReportInput): string {
+  return input.title?.trim() || 'Relatório de Despesas';
 }
 
 const PAGE_WIDTH = 210;
@@ -174,7 +184,7 @@ function drawMasthead(doc: jsPDF, input: ExpensesReportInput, generatedLabel: st
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
   tint(doc, C.white);
-  doc.text('Relatório de Despesas', MARGIN_X, 34.2);
+  doc.text(reportTitle(input), MARGIN_X, 34.2);
 
   doc.setFontSize(6.4);
   tint(doc, C.blueLight);
@@ -198,7 +208,9 @@ function drawFilters(doc: jsPDF, y: number, input: ExpensesReportInput): number 
   doc.setFontSize(8);
   tint(doc, C.slate);
 
-  const text = `Equipe: ${input.teamLabel}    •    Categoria: ${input.categoryLabel}`;
+  const parts = [`Equipe: ${input.teamLabel}`, `Categoria: ${input.categoryLabel}`];
+  if (input.locationLabel) parts.push(`Local: ${input.locationLabel}`);
+  const text = parts.join('    •    ');
   const lines = doc.splitTextToSize(text, CONTENT_WIDTH) as string[];
   lines.forEach((line, index) => doc.text(line, MARGIN_X, y + index * 4));
 
@@ -325,32 +337,74 @@ function drawTrack(doc: jsPDF, data: CellHookData, ratio: number, color: RGB) {
 }
 
 function drawExpensesTable(doc: jsPDF, startY: number, input: ExpensesReportInput): number {
-  const body = input.expenses.map((expense) => [
-    formatDate(expense.expense_date),
-    expense.description?.trim() || '—',
-    expense.team?.name ?? 'Sem equipe',
-    expense.category?.name ?? 'Outros',
-    money(Number(expense.amount)),
-  ]);
+  const includeLocation = Boolean(input.includeLocationColumn ?? input.byLocation);
+  const includeResponsible = Boolean(input.includeResponsibleColumn);
+
+  const head: string[] = ['Data', 'Descrição', 'Equipe'];
+  if (includeLocation) head.push('Local');
+  head.push('Categoria');
+  if (includeResponsible) head.push('Responsável');
+  head.push('Valor');
+
+  const body = input.expenses.map((expense) => {
+    const row: string[] = [
+      formatDate(expense.expense_date),
+      expense.description?.trim() || '—',
+      expense.team?.name ?? 'Sem equipe',
+    ];
+    if (includeLocation) row.push(expense.location?.name ?? 'Sem local');
+    row.push(expense.category?.name ?? 'Outros');
+    if (includeResponsible) row.push(expense.creator?.full_name?.trim() || 'Não informado');
+    row.push(money(Number(expense.amount)));
+    return row;
+  });
+
+  const columnStyles: NonNullable<UserOptions['columnStyles']> = {};
+  let index = 0;
+  columnStyles[index++] = {
+    cellWidth: includeLocation || includeResponsible ? 19 : 20,
+    fontStyle: 'bold',
+    fontSize: 7.6,
+    textColor: C.slate,
+  };
+  if (includeLocation && includeResponsible) {
+    columnStyles[index++] = { cellWidth: 45, textColor: C.ink };
+    columnStyles[index++] = { cellWidth: 24 };
+    columnStyles[index++] = { cellWidth: 30 };
+    columnStyles[index++] = { cellWidth: 26 };
+    columnStyles[index++] = { cellWidth: 24 };
+    columnStyles[index] = { cellWidth: 14, halign: 'right', fontStyle: 'bold', textColor: C.navy };
+  } else if (includeLocation) {
+    columnStyles[index++] = { cellWidth: 58, textColor: C.ink };
+    columnStyles[index++] = { cellWidth: 27 };
+    columnStyles[index++] = { cellWidth: 31 };
+    columnStyles[index++] = { cellWidth: 27 };
+    columnStyles[index] = { cellWidth: 20, halign: 'right', fontStyle: 'bold', textColor: C.navy };
+  } else if (includeResponsible) {
+    columnStyles[index++] = { cellWidth: 53, textColor: C.ink };
+    columnStyles[index++] = { cellWidth: 27 };
+    columnStyles[index++] = { cellWidth: 27 };
+    columnStyles[index++] = { cellWidth: 32 };
+    columnStyles[index] = { cellWidth: 24, halign: 'right', fontStyle: 'bold', textColor: C.navy };
+  } else {
+    columnStyles[index++] = { cellWidth: 72, textColor: C.ink };
+    columnStyles[index++] = { cellWidth: 30 };
+    columnStyles[index++] = { cellWidth: 38 };
+    columnStyles[index] = { cellWidth: 22, halign: 'right', fontStyle: 'bold', textColor: C.navy };
+  }
 
   autoTable(doc, {
     ...tableOptions(startY),
-    head: [['Data', 'Descrição', 'Equipe', 'Categoria', 'Valor']],
+    head: [head],
     body,
     foot: [
       [
-        { content: 'Total do período', colSpan: 4, styles: { halign: 'right', fontStyle: 'bold' } },
+        { content: 'Total do período', colSpan: head.length - 1, styles: { halign: 'right', fontStyle: 'bold' } },
         { content: money(input.total), styles: { halign: 'right', fontStyle: 'bold' } },
       ],
     ],
     showFoot: 'lastPage',
-    columnStyles: {
-      0: { cellWidth: 20, fontStyle: 'bold', fontSize: 7.6, textColor: C.slate },
-      1: { cellWidth: 72, textColor: C.ink },
-      2: { cellWidth: 30 },
-      3: { cellWidth: 38 },
-      4: { cellWidth: 22, halign: 'right', fontStyle: 'bold', textColor: C.navy },
-    },
+    columnStyles,
   });
 
   return getFinalY(doc, startY);
@@ -386,6 +440,47 @@ function drawTeamTable(doc: jsPDF, startY: number, input: ExpensesReportInput): 
       if (data.section !== 'body') return;
       const index = data.row.index;
       const item = input.byTeam[index];
+      if (!item) return;
+      const color = colors[index] ?? C.blue;
+      if (data.column.index === 0) drawDot(doc, data, color);
+      if (data.column.index === 4) drawTrack(doc, data, percent(item.total, input.total) / 100, color);
+    },
+  });
+
+  return getFinalY(doc, startY);
+}
+
+function drawLocationTable(doc: jsPDF, startY: number, input: ExpensesReportInput): number {
+  const groups = input.byLocation ?? [];
+  const body = groups.map((location) => [
+    location.name,
+    String(location.count),
+    money(location.total),
+    percentLabel(location.total, input.total),
+    '',
+  ]);
+  const colors = groups.map((location) => hexToRgb(colorForName(location.name)));
+
+  autoTable(doc, {
+    ...tableOptions(startY),
+    head: [['Local', 'Lançamentos', 'Total', '%', 'Participação']],
+    body,
+    columnStyles: {
+      0: {
+        cellWidth: 70,
+        fontStyle: 'bold',
+        textColor: C.ink,
+        cellPadding: { top: 3, right: 2.4, bottom: 3, left: 7 },
+      },
+      1: { cellWidth: 26, halign: 'right' },
+      2: { cellWidth: 34, halign: 'right', fontStyle: 'bold', textColor: C.navy },
+      3: { cellWidth: 18, halign: 'right' },
+      4: { cellWidth: 34 },
+    },
+    didDrawCell: (data) => {
+      if (data.section !== 'body') return;
+      const index = data.row.index;
+      const item = groups[index];
       if (!item) return;
       const color = colors[index] ?? C.blue;
       if (data.column.index === 0) drawDot(doc, data, color);
@@ -450,7 +545,7 @@ function drawCompactHeader(doc: jsPDF, input: ExpensesReportInput, generatedLabe
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.8);
   tint(doc, C.slateLight);
-  doc.text('Relatório de Despesas', 26, 16);
+  doc.text(reportTitle(input), 26, 16);
 
   doc.setFontSize(7);
   tint(doc, C.slate);
@@ -465,7 +560,7 @@ function drawCompactHeader(doc: jsPDF, input: ExpensesReportInput, generatedLabe
   doc.line(MARGIN_X, 23, PAGE_WIDTH - MARGIN_X, 23);
 }
 
-function drawFooter(doc: jsPDF, page: number, totalPages: number, generatedLabel: string) {
+function drawFooter(doc: jsPDF, page: number, totalPages: number, generatedLabel: string, title: string) {
   stroke(doc, C.line);
   doc.setLineWidth(0.25);
   doc.line(MARGIN_X, 283, PAGE_WIDTH - MARGIN_X, 283);
@@ -480,7 +575,7 @@ function drawFooter(doc: jsPDF, page: number, totalPages: number, generatedLabel
 
   doc.setFont('helvetica', 'normal');
   tint(doc, C.slateLight);
-  doc.text('Relatório de Despesas', 48, 286.7);
+  doc.text(title, 48, 286.7);
 
   doc.text(`Gerado em ${generatedLabel}`, PAGE_WIDTH / 2, 286.7, { align: 'center' });
   doc.text(`Página ${page} de ${totalPages}`, PAGE_WIDTH - MARGIN_X, 286.7, { align: 'right' });
@@ -511,8 +606,9 @@ export function buildExpensesReportPdf(input: ExpensesReportInput): jsPDF {
   const generatedLabel = formatGeneratedAt(generatedAt);
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+  const title = reportTitle(input);
   doc.setProperties({
-    title: 'Relatório de Despesas — Controle Financeiro',
+    title: `${title} — Controle Financeiro`,
     subject: input.periodLabel,
     author: 'Controle Financeiro',
     creator: 'Controle Financeiro',
@@ -535,6 +631,12 @@ export function buildExpensesReportPdf(input: ExpensesReportInput): jsPDF {
     y = drawSectionTitle(doc, y, 'Resumo por equipe', 'Gastos por equipe', C.teal);
     y = drawTeamTable(doc, y, input);
 
+    if ((input.byLocation?.length ?? 0) > 0) {
+      y = ensureSpace(doc, y + 9, 36);
+      y = drawSectionTitle(doc, y, 'Resumo por local', 'Gastos por local', C.green);
+      y = drawLocationTable(doc, y, input);
+    }
+
     y = ensureSpace(doc, y + 9, 36);
     y = drawSectionTitle(doc, y, 'Resumo por categoria', 'Gastos por categoria', C.amber);
     drawCategoryTable(doc, y, input);
@@ -544,7 +646,7 @@ export function buildExpensesReportPdf(input: ExpensesReportInput): jsPDF {
   for (let page = 1; page <= totalPages; page += 1) {
     doc.setPage(page);
     if (page > 1) drawCompactHeader(doc, input, generatedLabel);
-    drawFooter(doc, page, totalPages, generatedLabel);
+    drawFooter(doc, page, totalPages, generatedLabel, title);
   }
   doc.setPage(1);
 
@@ -552,5 +654,5 @@ export function buildExpensesReportPdf(input: ExpensesReportInput): jsPDF {
 }
 
 export function exportExpensesReportPdf(input: ExpensesReportInput): void {
-  buildExpensesReportPdf(input).save('relatorio-despesas.pdf');
+  buildExpensesReportPdf(input).save(input.filename ?? 'relatorio-despesas.pdf');
 }

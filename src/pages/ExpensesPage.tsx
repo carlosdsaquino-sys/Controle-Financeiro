@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   FileSearch,
   FileText,
+  MapPin,
   Paperclip,
   Pencil,
   Plus,
@@ -23,7 +24,9 @@ import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
 import Skeleton from '@/components/ui/Skeleton';
-import type { Category, Expense, Team } from '@/types';
+import LocationFormModal from '@/components/locations/LocationFormModal';
+import LocationSelect from '@/components/locations/LocationSelect';
+import type { Category, Expense, Location, Team } from '@/types';
 
 interface Filters {
   teamId: string;
@@ -38,6 +41,7 @@ interface FormState {
   expense_date: string;
   category_id: string;
   team_id: string;
+  location_id: string;
   description: string;
   amount: string;
 }
@@ -165,13 +169,14 @@ const ExpensesList = memo(function ExpensesList({
 }: ExpensesListProps) {
   return (
     <div className="scroll-thin overflow-x-auto">
-      <table className="table-modern min-w-[860px]">
+      <table className="table-modern min-w-[1000px]">
         <thead>
           <tr>
             <th>Data</th>
             <th>Descrição</th>
             <th>Equipe</th>
             <th>Categoria</th>
+            <th>Local</th>
             <th className="text-right">Comprovantes</th>
             <th className="text-right">Valor</th>
             {canManageFinances && <th className="text-right">Ações</th>}
@@ -215,6 +220,19 @@ const ExpensesList = memo(function ExpensesList({
                     {exp.category?.name ?? 'Outros'}
                   </span>
                 </td>
+                <td className="whitespace-nowrap">
+                  {exp.location ? (
+                    <span className="inline-flex items-center gap-1.5 text-ink-600 dark:text-ink-300">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-info-500" />
+                      {exp.location.name}
+                      {!exp.location.active && (
+                        <span className="tag bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400">Inativo</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-ink-400 dark:text-ink-500">Sem local</span>
+                  )}
+                </td>
                 <td className="text-right">
                   <button
                     className="icon-btn relative ml-auto disabled:opacity-40"
@@ -251,7 +269,7 @@ const ExpensesList = memo(function ExpensesList({
         </tbody>
         <tfoot>
           <tr className="border-t-2 border-ink-200 dark:border-line">
-            <td colSpan={5} className="px-4 py-4 text-right text-xs font-bold uppercase tracking-wider text-ink-400">
+            <td colSpan={6} className="px-4 py-4 text-right text-xs font-bold uppercase tracking-wider text-ink-400">
               Total dos registros exibidos
             </td>
             <td className="px-4 py-4 text-right font-display text-lg font-bold text-ink-900 tabular-nums dark:text-white">
@@ -420,6 +438,7 @@ export default function ExpensesPage() {
   const [page, setPage] = useState(1);
   const [teams, setTeams] = useState<Pick<Team, 'id' | 'name'>[]>([]);
   const [categories, setCategories] = useState<Pick<Category, 'id' | 'name'>[]>([]);
+  const [locations, setLocations] = useState<Pick<Location, 'id' | 'name' | 'active'>[]>([]);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [searchInput, setSearchInput] = useState('');
   const [searchApplied, setSearchApplied] = useState('');
@@ -429,10 +448,12 @@ export default function ExpensesPage() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [locationFormOpen, setLocationFormOpen] = useState(false);
   const [form, setForm] = useState<FormState>({
     expense_date: new Date().toISOString().slice(0, 10),
     category_id: '',
     team_id: '',
+    location_id: '',
     description: '',
     amount: '',
   });
@@ -458,12 +479,14 @@ export default function ExpensesPage() {
 
   useEffect(() => {
     (async () => {
-      const [teamsRes, catsRes] = await Promise.all([
+      const [teamsRes, catsRes, locationsRes] = await Promise.all([
         supabase.from('teams').select('id, name').order('name'),
         supabase.from('categories').select('id, name').order('name'),
+        supabase.from('locations').select('id, name, active').order('name'),
       ]);
       if (teamsRes.data) setTeams(teamsRes.data);
       if (catsRes.data) setCategories(catsRes.data);
+      if (locationsRes.data) setLocations(locationsRes.data as Pick<Location, 'id' | 'name' | 'active'>[]);
     })();
   }, []);
 
@@ -490,7 +513,7 @@ export default function ExpensesPage() {
     let query = supabase
       .from('expenses')
       .select(
-        'id, expense_date, description, amount, team_id, category_id, created_at, updated_at, deleted_at, team:teams(id, name), category:categories(id, name)',
+        'id, expense_date, description, amount, team_id, category_id, location_id, created_at, updated_at, deleted_at, team:teams(id, name), category:categories(id, name), location:locations(id, name, active)',
         { count: 'exact' },
       )
       .is('deleted_at', null)
@@ -580,6 +603,7 @@ export default function ExpensesPage() {
       expense_date: new Date().toISOString().slice(0, 10),
       category_id: categories[0]?.id ?? '',
       team_id: teams[0]?.id ?? '',
+      location_id: '',
       description: '',
       amount: '',
     });
@@ -594,6 +618,7 @@ export default function ExpensesPage() {
       expense_date: expense.expense_date,
       category_id: expense.category_id,
       team_id: expense.team_id,
+      location_id: expense.location_id ?? '',
       description: expense.description,
       amount: String(expense.amount),
     });
@@ -601,6 +626,21 @@ export default function ExpensesPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
     setShowForm(true);
   }, []);
+
+  function handleLocationSaved(saved: Location) {
+    setLocations((current) => {
+      const next = current.filter((location) => location.id !== saved.id);
+      return [...next, { id: saved.id, name: saved.name, active: saved.active }].sort((a, b) =>
+        a.name.localeCompare(b.name, 'pt-BR'),
+      );
+    });
+    setForm((current) => ({ ...current, location_id: saved.id }));
+  }
+
+  const locationOptions = useMemo(
+    () => locations.filter((location) => location.active || location.id === form.location_id),
+    [locations, form.location_id],
+  );
 
   const requestDelete = useCallback((expense: Expense) => setConfirmDelete(expense), []);
   const cancelDelete = useCallback(() => setConfirmDelete(null), []);
@@ -643,6 +683,7 @@ export default function ExpensesPage() {
         expense_date: form.expense_date,
         category_id: form.category_id,
         team_id: form.team_id,
+        location_id: form.location_id || null,
         description: form.description.trim(),
         amount: amountValue,
         updated_by: userId,
@@ -806,8 +847,9 @@ export default function ExpensesPage() {
         onClose={() => {
           setShowForm(false);
           setEditingId(null);
+          setLocationFormOpen(false);
         }}
-        closable={!saving}
+        closable={!saving && !locationFormOpen}
         title={editingId ? 'Editar lançamento' : 'Novo lançamento'}
         description="Preencha os dados da despesa. Campos com * são obrigatórios."
         icon={FileText}
@@ -885,6 +927,21 @@ export default function ExpensesPage() {
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="expLocation">Local (opcional)</label>
+              <div id="expLocation">
+                <LocationSelect
+                  locations={locationOptions}
+                  value={form.location_id}
+                  onChange={(value) => setForm({ ...form, location_id: value })}
+                  onCreate={() => setLocationFormOpen(true)}
+                  disabled={saving}
+                />
+              </div>
+              <p className="mt-1.5 text-[11px] text-ink-400 dark:text-ink-500">
+                Apenas locais ativos aparecem na lista. Locais inativos continuam no histórico.
+              </p>
             </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="expDesc">Descrição *</label>
@@ -1005,6 +1062,12 @@ export default function ExpensesPage() {
       />
 
       <ConfirmDelete expense={confirmDelete} onCancel={cancelDelete} onConfirm={handleDelete} />
+
+      <LocationFormModal
+        open={locationFormOpen}
+        onClose={() => setLocationFormOpen(false)}
+        onSaved={handleLocationSaved}
+      />
     </div>
   );
 }

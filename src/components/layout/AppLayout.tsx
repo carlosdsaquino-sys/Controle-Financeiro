@@ -6,6 +6,7 @@ import {
   ChevronRight,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -37,6 +38,7 @@ const navItems: NavItem[] = [
   { to: '/avisos', icon: BellRing, label: 'Avisos e Cobranças', accent: 'purple' },
   { to: '/equipes', icon: Users, label: 'Equipes', accent: 'cyan' },
   { to: '/categorias', icon: Tags, label: 'Categorias', accent: 'green' },
+  { to: '/locais', icon: MapPin, label: 'Locais', accent: 'cyan' },
   { to: '/relatorios', icon: BarChart3, label: 'Relatórios', accent: 'purple' },
 ];
 

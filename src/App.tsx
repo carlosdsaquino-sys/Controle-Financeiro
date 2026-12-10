@@ -12,6 +12,7 @@ const UsersPage = lazy(() => import('@/pages/UsersPage'));
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
 const TeamsPage = lazy(() => import('@/pages/TeamsPage'));
 const CategoriesPage = lazy(() => import('@/pages/CategoriesPage'));
+const LocationsPage = lazy(() => import('@/pages/LocationsPage'));
 const ExpensesPage = lazy(() => import('@/pages/ExpensesPage'));
 const BillingPage = lazy(() => import('@/pages/BillingPage'));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
@@ -58,6 +59,10 @@ function App() {
                   <Route
                     path="/categorias"
                     element={withSuspense(<CategoriesPage />)}
+                  />
+                  <Route
+                    path="/locais"
+                    element={withSuspense(<LocationsPage />)}
                   />
                   <Route
                     path="/relatorios"
