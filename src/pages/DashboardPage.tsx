@@ -291,15 +291,15 @@ export default function DashboardPage() {
               compact
             />
           ) : (
-            <div className="mt-4 h-[290px]">
+            <div className="mt-4 h-[260px] sm:h-[290px] xl:h-[320px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={byCategory}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={62}
-                    outerRadius={98}
+                    innerRadius="52%"
+                    outerRadius="80%"
                     paddingAngle={3}
                     stroke="none"
                     animationDuration={700}
@@ -336,7 +336,7 @@ export default function DashboardPage() {
               compact
             />
           ) : (
-            <div className="mt-4 h-[290px]">
+            <div className="mt-4 h-[260px] sm:h-[290px] xl:h-[320px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={byTeam} barSize={38} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="4 4" vertical={false} stroke={chartColors.grid} />
@@ -379,7 +379,7 @@ export default function DashboardPage() {
             compact
           />
         ) : (
-          <div className="mt-4 h-[300px]">
+          <div className="mt-4 h-[260px] sm:h-[300px] xl:h-[340px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthly} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <defs>
@@ -448,7 +448,7 @@ export default function DashboardPage() {
           />
         ) : (
           <div className="scroll-thin overflow-x-auto">
-            <table className="table-modern">
+            <table className="table-modern min-w-[720px]">
               <thead>
                 <tr>
                   <th>Data</th>

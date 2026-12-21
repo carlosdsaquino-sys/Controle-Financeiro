@@ -26,3 +26,6 @@ dist-ssr
 backups/
 .env.*
 !.env.example
+
+# Metadados locais do Supabase CLI (vinculam ao projeto remoto atual)
+supabase/.temp/

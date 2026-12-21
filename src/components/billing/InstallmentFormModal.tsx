@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CalendarDays, CircleDollarSign, Layers } from 'lucide-react';
+import { AlertTriangle, CircleDollarSign, Layers } from 'lucide-react';
+import DatePicker from '@/components/ui/DatePicker';
 import Modal from '@/components/ui/Modal';
 import { supabase } from '@/lib/supabase';
 import {
@@ -141,16 +142,12 @@ export default function InstallmentFormModal({
           </div>
           <div>
             <label className="label" htmlFor="installmentDue">Vencimento *</label>
-            <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-report-500" />
-              <input
-                id="installmentDue"
-                type="date"
-                className="input pl-9"
-                value={dueDate}
-                onChange={(event) => setDueDate(event.target.value)}
-              />
-            </div>
+            <DatePicker
+              id="installmentDue"
+              iconClassName="text-report-500"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+            />
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="installmentNotes">Observações</label>

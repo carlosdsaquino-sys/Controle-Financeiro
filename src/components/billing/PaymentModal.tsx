@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  CalendarDays,
   CheckCircle2,
   Paperclip,
   ReceiptText,
   Trash2,
 } from 'lucide-react';
+import DatePicker from '@/components/ui/DatePicker';
 import Modal from '@/components/ui/Modal';
 import { supabase } from '@/lib/supabase';
 import { formatDate } from '@/lib/format';
@@ -200,16 +200,12 @@ export default function PaymentModal({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="paymentDate">Data do pagamento *</label>
-            <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-positive-600" />
-              <input
-                id="paymentDate"
-                type="date"
-                className="input pl-9"
-                value={paidAt}
-                onChange={(event) => setPaidAt(event.target.value)}
-              />
-            </div>
+            <DatePicker
+              id="paymentDate"
+              iconClassName="text-positive-600"
+              value={paidAt}
+              onChange={(event) => setPaidAt(event.target.value)}
+            />
           </div>
           <div className="flex items-end">
             <div className="w-full rounded-xl border border-ink-200/70 bg-ink-50/60 px-3.5 py-2.5 text-xs text-ink-500 dark:border-line dark:bg-ink-800 dark:text-ink-400">

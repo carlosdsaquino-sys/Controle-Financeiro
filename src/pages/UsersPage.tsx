@@ -12,6 +12,7 @@ import { useAuth } from '@/context/auth';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
+import Select from '@/components/ui/Select';
 import Skeleton from '@/components/ui/Skeleton';
 import type { Profile, UserRole } from '@/types';
 
@@ -239,11 +240,11 @@ export default function UsersPage() {
             </div>
             <div>
               <label className="label" htmlFor="role">Perfil de acesso</label>
-              <select id="role" className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}>
+              <Select id="role" className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}>
                 <option value="admin">Administrador</option>
                 <option value="financeiro">Financeiro</option>
                 <option value="consulta">Consulta</option>
-              </select>
+              </Select>
             </div>
           </div>
         </form>
@@ -299,16 +300,17 @@ export default function UsersPage() {
                       </div>
                     </td>
                     <td>
-                      <select
-                        className="input max-w-[180px] py-1.5 text-sm"
+                      <Select
+                        className="input min-w-[150px] py-1.5 text-sm sm:max-w-[180px]"
                         value={user.role}
                         disabled={user.id === currentProfile?.id}
+                        aria-label={`Perfil de acesso de ${user.full_name || user.email}`}
                         onChange={(e) => handleChangeRole(user, e.target.value as UserRole)}
                       >
                         <option value="admin">Administrador</option>
                         <option value="financeiro">Financeiro</option>
                         <option value="consulta">Consulta</option>
-                      </select>
+                      </Select>
                     </td>
                     <td>
                       <span

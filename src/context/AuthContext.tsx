@@ -25,6 +25,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     else setProfile(null);
   }, []);
 
+  const refreshProfile = useCallback(async () => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    await loadProfile(userId);
+  }, [loadProfile, session?.user?.id]);
+
   useEffect(() => {
     let mounted = true;
 
@@ -79,12 +85,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signIn,
       signOut,
+      refreshProfile,
       isAdmin: profile?.role === 'admin' && !!profile.active,
       canManageFinances:
         !!profile && profile.active && (profile.role === 'admin' || profile.role === 'financeiro'),
       role: profile?.role ?? null,
     }),
-    [session, profile, loading, signIn, signOut],
+    [session, profile, loading, signIn, signOut, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -2,7 +2,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpenCheck,
-  CalendarDays,
   CheckCircle2,
   FileSearch,
   FileText,
@@ -20,9 +19,11 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/auth';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { themedColorForName } from '@/lib/accents';
+import DatePicker from '@/components/ui/DatePicker';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import PageHeader from '@/components/ui/PageHeader';
+import Select from '@/components/ui/Select';
 import Skeleton from '@/components/ui/Skeleton';
 import LocationFormModal from '@/components/locations/LocationFormModal';
 import LocationSelect from '@/components/locations/LocationSelect';
@@ -99,50 +100,46 @@ const FiltersBar = memo(function FiltersBar({
         </div>
         <div className="relative">
           <Users className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-info-500" />
-          <select
+          <Select
             className="input appearance-none pl-9"
             value={filters.teamId}
             onChange={(e) => onFilterChange('teamId', e.target.value)}
+            aria-label="Filtrar por equipe"
           >
             <option value="">Todas as equipes</option>
             {teams.map((t) => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="relative">
           <Tags className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-positive-600" />
-          <select
+          <Select
             className="input appearance-none pl-9"
             value={filters.categoryId}
             onChange={(e) => onFilterChange('categoryId', e.target.value)}
+            aria-label="Filtrar por categoria"
           >
             <option value="">Todas as categorias</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-          </select>
+          </Select>
         </div>
-        <div className="relative">
-          <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-report-500" />
-          <input
-            type="date"
-            className="input pl-9"
-            title="Data inicial"
-            value={filters.from}
-            onChange={(e) => onFilterChange('from', e.target.value)}
-          />
-        </div>
-        <div className="relative">
-          <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-expense-500" />
-          <input
-            type="date"
-            className="input pl-9"
-            title="Data final"
-            value={filters.to}
-            onChange={(e) => onFilterChange('to', e.target.value)}
-          />
-        </div>
+        <DatePicker
+          className="pl-9"
+          title="Data inicial"
+          iconClassName="text-report-500"
+          value={filters.from}
+          onChange={(e) => onFilterChange('from', e.target.value)}
+        />
+        <DatePicker
+          className="pl-9"
+          title="Data final"
+          iconClassName="text-expense-500"
+          value={filters.to}
+          onChange={(e) => onFilterChange('to', e.target.value)}
+        />
       </div>
     </section>
   );
@@ -877,10 +874,8 @@ export default function ExpensesPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="expDate">Data da despesa *</label>
-              <input
+              <DatePicker
                 id="expDate"
-                type="date"
-                className="input"
                 required
                 value={form.expense_date}
                 onChange={(e) => setForm({ ...form, expense_date: e.target.value })}
@@ -900,7 +895,7 @@ export default function ExpensesPage() {
             </div>
             <div>
               <label className="label" htmlFor="expCat">Categoria *</label>
-              <select
+              <Select
                 id="expCat"
                 className="input"
                 required
@@ -911,11 +906,11 @@ export default function ExpensesPage() {
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="label" htmlFor="expTeam">Equipe responsável *</label>
-              <select
+              <Select
                 id="expTeam"
                 className="input"
                 required
@@ -926,7 +921,7 @@ export default function ExpensesPage() {
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="expLocation">Local (opcional)</label>

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CircleDollarSign,
   Pencil,
+  Repeat2,
   RotateCcw,
   Trash2,
   UserRound,
@@ -17,10 +18,15 @@ import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
 import {
   dueDateHint,
   errorMessage,
+  nextMonthlyDate,
   REMINDER_KIND_META,
   todayISO,
 } from '@/lib/billing';
-import { PriorityBadge, ReminderKindBadge } from '@/components/billing/BillingBadges';
+import {
+  PriorityBadge,
+  RecurrenceBadge,
+  ReminderKindBadge,
+} from '@/components/billing/BillingBadges';
 import type { BillingReminder } from '@/types';
 
 interface ReminderDetailsModalProps {
@@ -57,6 +63,10 @@ export default function ReminderDetailsModal({
   const creator = reminder.created_by ? profileNames[reminder.created_by] : null;
   const completedBy = reminder.completed_by ? profileNames[reminder.completed_by] : null;
   const kind = REMINDER_KIND_META[reminder.kind];
+  const nextDueDate =
+    reminder.recurrence_enabled && reminder.due_date && reminder.recurrence_day
+      ? nextMonthlyDate(reminder.due_date, reminder.recurrence_day)
+      : null;
 
   async function handleToggleStatus() {
     if (!reminder) return;
@@ -64,6 +74,17 @@ export default function ReminderDetailsModal({
     setError(null);
     try {
       const nextStatus = isDone ? 'pending' : 'done';
+
+      if (nextStatus === 'done' && reminder.recurrence_enabled) {
+        const { error: rpcError } = await supabase.rpc('billing_set_reminder_status', {
+          p_reminder_id: reminder.id,
+          p_status: nextStatus,
+        });
+        if (rpcError) throw rpcError;
+        onChanged('Aviso concluído. A próxima ocorrência mensal foi criada.');
+        return;
+      }
+
       const { error: updateError } = await supabase
         .from('billing_reminders')
         .update({ status: nextStatus, updated_by: userId })
@@ -139,6 +160,9 @@ export default function ReminderDetailsModal({
         <div className="flex flex-wrap items-center gap-2">
           <ReminderKindBadge kind={reminder.kind} />
           <PriorityBadge priority={reminder.priority} />
+          {reminder.recurrence_enabled && (
+            <RecurrenceBadge day={reminder.recurrence_day} />
+          )}
           <span
             className={`tag ${
               isDone
@@ -180,6 +204,18 @@ export default function ReminderDetailsModal({
                 : undefined
             }
           />
+          {reminder.recurrence_enabled && (
+            <InfoTile
+              icon={Repeat2}
+              label="Recorrência"
+              value={`Todo dia ${reminder.recurrence_day ?? '—'}`}
+              hint={
+                nextDueDate
+                  ? `Próxima ocorrência: ${formatDate(nextDueDate)}`
+                  : undefined
+              }
+            />
+          )}
         </div>
 
         {reminder.notes && (

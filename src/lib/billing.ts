@@ -10,6 +10,21 @@ import type {
 const DATE_TIMEZONE = 'America/Sao_Paulo';
 const DAY_MS = 86_400_000;
 
+export function nextMonthlyDate(from: string, day: number): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(from);
+  if (!match || !Number.isInteger(day) || day < 1 || day > 31) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const lastDay = new Date(nextYear, nextMonth, 0).getDate();
+
+  const paddedMonth = String(nextMonth).padStart(2, '0');
+  const paddedDay = String(Math.min(day, lastDay)).padStart(2, '0');
+  return `${nextYear}-${paddedMonth}-${paddedDay}`;
+}
+
 export const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 export const ALLOWED_RECEIPT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 

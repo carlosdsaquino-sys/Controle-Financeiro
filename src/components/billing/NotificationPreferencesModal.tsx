@@ -9,6 +9,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
+import Select from '@/components/ui/Select';
 import { useNotifications } from '@/context/notifications';
 import { errorMessage } from '@/lib/billing';
 import type { BillingOverdueFrequency } from '@/types';
@@ -112,7 +113,7 @@ export default function NotificationPreferencesModal({
             <label className="label" htmlFor="advanceDays">
               Antecedência dos avisos
             </label>
-            <select
+            <Select
               id="advanceDays"
               className="input"
               value={advanceDays}
@@ -124,7 +125,7 @@ export default function NotificationPreferencesModal({
               <option value={3}>3 dias antes</option>
               <option value={5}>5 dias antes</option>
               <option value={7}>7 dias antes</option>
-            </select>
+            </Select>
             <p className="mt-1.5 text-[11px] text-ink-400 dark:text-ink-500">
               Aplicada a avisos e parcelas que ainda vão vencer.
             </p>
@@ -134,7 +135,7 @@ export default function NotificationPreferencesModal({
             <label className="label" htmlFor="overdueFrequency">
               Frequência de vencidos
             </label>
-            <select
+            <Select
               id="overdueFrequency"
               className="input"
               value={overdueFrequency}
@@ -145,7 +146,7 @@ export default function NotificationPreferencesModal({
               <option value="once">Uma vez</option>
               <option value="daily">Diária</option>
               <option value="weekly">Semanal</option>
-            </select>
+            </Select>
             <p className="mt-1.5 text-[11px] text-ink-400 dark:text-ink-500">
               Define quando um novo alerta de atraso pode ser criado.
             </p>
