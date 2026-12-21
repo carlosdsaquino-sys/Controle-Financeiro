@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  CalendarDays,
   CircleDollarSign,
   Layers,
   Plus,
@@ -9,7 +8,9 @@ import {
   Trash2,
   Wand2,
 } from 'lucide-react';
+import DatePicker from '@/components/ui/DatePicker';
 import Modal from '@/components/ui/Modal';
+import Select from '@/components/ui/Select';
 import { supabase } from '@/lib/supabase';
 import { formatCurrency } from '@/lib/format';
 import {
@@ -347,7 +348,7 @@ export default function ChargeFormModal({
           </div>
           <div>
             <label className="label" htmlFor="chargePriority">Prioridade *</label>
-            <select
+            <Select
               id="chargePriority"
               className="input"
               value={metadata.priority}
@@ -361,7 +362,7 @@ export default function ChargeFormModal({
               <option value="high">Alta</option>
               <option value="medium">Média</option>
               <option value="low">Baixa</option>
-            </select>
+            </Select>
           </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="chargeDescription">Descrição *</label>
@@ -427,10 +428,8 @@ export default function ChargeFormModal({
               </div>
               <div>
                 <label className="label" htmlFor="chargeFirstDue">Primeiro vencimento</label>
-                <input
+                <DatePicker
                   id="chargeFirstDue"
-                  type="date"
-                  className="input"
                   value={firstDue}
                   onChange={(event) => changeFirstDue(event.target.value)}
                 />
@@ -462,11 +461,22 @@ export default function ChargeFormModal({
               {rows.map((row, index) => (
                 <div
                   key={row.key}
-                  className="grid grid-cols-[auto_1fr_1fr_auto] items-end gap-2 rounded-xl border border-ink-200/70 bg-white p-2.5 dark:border-line dark:bg-ink-800"
+                  className="grid grid-cols-1 gap-2 rounded-xl border border-ink-200/70 bg-white p-2.5 dark:border-line dark:bg-ink-800 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-end"
                 >
-                  <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-report-50 px-2 text-[11px] font-bold text-report-700 dark:bg-primary-500/10 dark:text-ink-200">
-                    {index + 1}
-                  </span>
+                  <div className="flex items-center justify-between gap-2 sm:block">
+                    <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-report-50 px-2 text-[11px] font-bold text-report-700 dark:bg-primary-500/10 dark:text-ink-200">
+                      {index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      className="icon-btn hover:bg-danger-50 hover:text-danger-600 dark:hover:bg-danger-500/10 sm:hidden"
+                      onClick={() => removeRow(index)}
+                      disabled={rows.length <= 1}
+                      title="Remover parcela"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                   <div>
                     <label className="label mb-1 text-[10px]" htmlFor={`installmentAmount-${row.key}`}>
                       Valor *
@@ -487,20 +497,17 @@ export default function ChargeFormModal({
                     <label className="label mb-1 text-[10px]" htmlFor={`installmentDue-${row.key}`}>
                       Vencimento *
                     </label>
-                    <div className="relative">
-                      <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-report-500" />
-                      <input
-                        id={`installmentDue-${row.key}`}
-                        type="date"
-                        className="input py-2 pl-8 text-sm"
-                        value={row.due_date}
-                        onChange={(event) => updateRow(index, { due_date: event.target.value })}
-                      />
-                    </div>
+                    <DatePicker
+                      id={`installmentDue-${row.key}`}
+                      className="py-2 text-sm"
+                      iconClassName="text-report-500"
+                      value={row.due_date}
+                      onChange={(event) => updateRow(index, { due_date: event.target.value })}
+                    />
                   </div>
                   <button
                     type="button"
-                    className="icon-btn hover:bg-danger-50 hover:text-danger-600 dark:hover:bg-danger-500/10"
+                    className="icon-btn hidden hover:bg-danger-50 hover:text-danger-600 dark:hover:bg-danger-500/10 sm:inline-flex"
                     onClick={() => removeRow(index)}
                     disabled={rows.length <= 1}
                     title="Remover parcela"

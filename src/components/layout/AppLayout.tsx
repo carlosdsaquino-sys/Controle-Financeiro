@@ -24,6 +24,7 @@ import { useTheme } from '@/context/theme';
 import NotificationsBell from '@/components/billing/NotificationsBell';
 import BillingSummaryPopup from '@/components/billing/BillingSummaryPopup';
 import { accentStyles, type Accent } from '@/lib/accents';
+import AdminBootstrapCard from '@/components/auth/AdminBootstrapCard';
 
 interface NavItem {
   to: string;
@@ -472,7 +473,7 @@ export default function AppLayout() {
       )}
 
       <div className={`transition-[padding] duration-300 ease-in-out ${collapsedView ? 'lg:pl-[72px]' : 'lg:pl-64'}`}>
-        <header className="sticky top-0 z-20 flex h-[68px] items-center gap-3 border-b border-ink-200/70 bg-white/75 px-4 backdrop-blur-xl dark:border-line dark:bg-ink-950/75 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-[68px] items-center gap-2 border-b border-ink-200/70 bg-white/75 px-3 backdrop-blur-xl dark:border-line dark:bg-ink-950/75 sm:gap-3 sm:px-6">
           {/* Mobile drawer open (the collapse/expand control lives inside the sidebar) */}
           <button
             type="button"
@@ -484,35 +485,36 @@ export default function AppLayout() {
             <PanelLeftOpen className="h-[18px] w-[18px]" />
           </button>
 
-          <div className="hidden items-center gap-2.5 text-sm text-ink-400 dark:text-ink-500 sm:flex">
-            <span className="h-2 w-2 rounded-full bg-positive-500 shadow-[0_0_0_4px_rgb(var(--color-positive-500)/0.12)]" />
-            Painel financeiro
+          <div className="hidden min-w-0 items-center gap-2.5 text-sm text-ink-400 dark:text-ink-500 sm:flex">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-positive-500 shadow-[0_0_0_4px_rgb(var(--color-positive-500)/0.12)]" />
+            <span className="truncate">Painel financeiro</span>
           </div>
-          <div className="flex-1" />
+          <div className="min-w-0 flex-1" />
           <NotificationsBell />
           <button
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-            className="icon-btn"
+            className="icon-btn shrink-0"
           >
             {theme === 'dark' ? <Sun className="h-[18px] w-[18px] text-expense-400" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
           <div className="hidden h-7 w-px bg-ink-200 dark:bg-line sm:block" />
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-report-500 to-primary-500 dark:from-primary-600 dark:to-primary-500 text-[11px] font-bold text-white">
+          <div className="hidden min-w-0 items-center gap-2.5 sm:flex">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-report-500 to-primary-500 dark:from-primary-600 dark:to-primary-500 text-[11px] font-bold text-white">
               {initials}
             </span>
-            <div className="leading-tight">
+            <div className="min-w-0 leading-tight">
               <p className="text-[11px] text-ink-400 dark:text-ink-500">Bem-vindo(a)</p>
-              <p className="text-sm font-semibold text-ink-800 dark:text-ink-100">{displayName}</p>
+              <p className="max-w-[180px] truncate text-sm font-semibold text-ink-800 dark:text-ink-100 xl:max-w-[260px]">{displayName}</p>
             </div>
           </div>
         </header>
 
         <main
           key={location.pathname}
-          className="@container mx-auto w-full min-w-0 max-w-[1400px] animate-fade-up p-4 sm:p-6 lg:p-8"
+          className="@container mx-auto w-full min-w-0 max-w-[1760px] animate-fade-up px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 2xl:max-w-[1880px]"
         >
+          {profile && <AdminBootstrapCard profile={profile} />}
           <Outlet />
         </main>
       </div>

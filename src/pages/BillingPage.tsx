@@ -25,12 +25,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
+import Select from '@/components/ui/Select';
 import StatCard from '@/components/ui/StatCard';
 import EmptyState from '@/components/ui/EmptyState';
 import Skeleton from '@/components/ui/Skeleton';
 import {
   ChargeStatusBadge,
   PriorityBadge,
+  RecurrenceBadge,
   ReminderKindBadge,
 } from '@/components/billing/BillingBadges';
 import ReminderFormModal from '@/components/billing/ReminderFormModal';
@@ -461,6 +463,20 @@ export default function BillingPage() {
 
   async function toggleReminder(reminder: BillingReminder) {
     const nextStatus = reminder.status === 'done' ? 'pending' : 'done';
+
+    if (nextStatus === 'done' && reminder.recurrence_enabled) {
+      const { error: rpcError } = await supabase.rpc('billing_set_reminder_status', {
+        p_reminder_id: reminder.id,
+        p_status: nextStatus,
+      });
+      if (rpcError) {
+        setToast(errorMessage(rpcError, 'Não foi possível concluir o aviso.'));
+        return;
+      }
+      await handleChanged('Aviso concluído. A próxima ocorrência mensal foi criada.');
+      return;
+    }
+
     const { error: updateError } = await supabase
       .from('billing_reminders')
       .update({ status: nextStatus, updated_by: userId })
@@ -577,11 +593,7 @@ export default function BillingPage() {
         accent="orange"
         actions={
           <>
-            <div
-              className={`flex shrink-0 items-center justify-end gap-2 ${
-                canManageFinances ? 'w-[264px]' : 'w-32'
-              }`}
-            >
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               <ExpandableActionButton
                 label="Preferências"
                 icon={Settings2}
@@ -601,7 +613,7 @@ export default function BillingPage() {
             {canManageFinances && (
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary w-full justify-center sm:w-auto"
                 onClick={() => {
                   setEditingCharge(null);
                   setChargeFormOpen(true);
@@ -757,10 +769,10 @@ export default function BillingPage() {
               })}
             </div>
             <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-100/70 p-1 dark:bg-ink-800 sm:w-auto lg:ml-auto">
-              <span className="text-[11px] font-medium text-ink-400 dark:text-ink-500">
+              <span className="px-2 text-[11px] font-medium text-ink-400 dark:text-ink-500">
                 Visualização
               </span>
-              <div className="flex rounded-xl bg-ink-100/70 p-1 dark:bg-ink-800">
+              <div className="flex rounded-lg">
                 <button
                   type="button"
                   onClick={() => void changeView('cards')}
@@ -768,7 +780,7 @@ export default function BillingPage() {
                   title="Visualizar em cards"
                   className={`grid h-8 w-9 place-items-center rounded-lg transition ${
                     viewMode === 'cards'
-                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-ink-200'
+                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-900 dark:text-ink-200'
                       : 'text-ink-400 hover:text-ink-700 dark:hover:text-ink-200'
                   }`}
                 >
@@ -781,7 +793,7 @@ export default function BillingPage() {
                   title="Visualizar em lista"
                   className={`grid h-8 w-9 place-items-center rounded-lg transition ${
                     viewMode === 'list'
-                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-800 dark:text-ink-200'
+                      ? 'bg-white text-primary-600 shadow-sm dark:bg-ink-900 dark:text-ink-200'
                       : 'text-ink-400 hover:text-ink-700 dark:hover:text-ink-200'
                   }`}
                 >
@@ -809,7 +821,7 @@ export default function BillingPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {chargesCategoryVisible ? (
-              <select
+              <Select
                 className="input flex-1 sm:w-44 sm:flex-none"
                 value={chargeFilter}
                 onChange={(event) =>
@@ -822,9 +834,9 @@ export default function BillingPage() {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : null}
-            <select
+            <Select
               className="input flex-1 sm:w-44 sm:flex-none"
               value={priorityFilter}
               onChange={(event) =>
@@ -837,13 +849,13 @@ export default function BillingPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 
         <div className="p-4 sm:p-5">
           {loading ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {Array.from({ length: 6 }, (_, index) => (
                 <div key={index} className="space-y-3 rounded-2xl border border-ink-200/70 p-4 dark:border-line">
                   <div className="flex items-center gap-3">
@@ -898,7 +910,7 @@ export default function BillingPage() {
                 compact
               />
             ) : viewMode === 'cards' ? (
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {filteredReminders.map((reminder) => {
                   const overdue = isReminderOverdue(reminder);
                   const isDone = reminder.status === 'done';
@@ -942,6 +954,9 @@ export default function BillingPage() {
 
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <ReminderKindBadge kind={reminder.kind} />
+                        {reminder.recurrence_enabled && (
+                          <RecurrenceBadge day={reminder.recurrence_day} compact />
+                        )}
                         <span
                           className={`tag ${
                             isDone
@@ -1014,8 +1029,8 @@ export default function BillingPage() {
                 })}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="table-modern">
+              <div className="scroll-thin overflow-x-auto">
+                <table className="table-modern min-w-[920px]">
                   <thead>
                     <tr>
                       <th>Aviso</th>
@@ -1055,7 +1070,12 @@ export default function BillingPage() {
                             </p>
                           </td>
                           <td>
-                            <ReminderKindBadge kind={reminder.kind} />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <ReminderKindBadge kind={reminder.kind} />
+                              {reminder.recurrence_enabled && (
+                                <RecurrenceBadge day={reminder.recurrence_day} compact />
+                              )}
+                            </div>
                           </td>
                           <td>
                             {reminder.due_date ? (
@@ -1174,7 +1194,7 @@ export default function BillingPage() {
               compact
             />
           ) : viewMode === 'cards' ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filteredCharges.map((charge) => {
                 const totals = getChargeTotals(charge);
                 const status = getChargeStatus(charge);
@@ -1314,8 +1334,8 @@ export default function BillingPage() {
               })}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="table-modern">
+            <div className="scroll-thin overflow-x-auto">
+              <table className="table-modern min-w-[980px]">
                 <thead>
                   <tr>
                     <th>Cliente</th>

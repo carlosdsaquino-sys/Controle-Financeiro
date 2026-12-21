@@ -95,6 +95,7 @@ export interface AuditLog {
 export type BillingReminderKind = 'invoice' | 'boleto' | 'collect' | 'other';
 export type BillingPriority = 'high' | 'medium' | 'low';
 export type BillingReminderStatus = 'pending' | 'done';
+export type BillingRecurrence = 'none' | 'monthly';
 export type BillingInstallmentStatus = 'pending' | 'paid';
 export type BillingOverdueFrequency = 'once' | 'daily' | 'weekly';
 export type BillingViewMode = 'cards' | 'list';
@@ -117,6 +118,10 @@ export interface BillingReminder {
   notes: string | null;
   priority: BillingPriority;
   status: BillingReminderStatus;
+  recurrence_enabled: boolean;
+  recurrence_day: number | null;
+  recurrence_source_id: string | null;
+  occurrence_key: string | null;
   completed_at: string | null;
   completed_by: string | null;
   created_by: string | null;

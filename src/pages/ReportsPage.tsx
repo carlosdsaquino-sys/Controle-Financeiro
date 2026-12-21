@@ -14,8 +14,10 @@ import {
 import { supabase } from '@/lib/supabase';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { themedColorForName } from '@/lib/accents';
+import DatePicker from '@/components/ui/DatePicker';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
+import Select from '@/components/ui/Select';
 import Skeleton from '@/components/ui/Skeleton';
 import StatCard from '@/components/ui/StatCard';
 import type { Category, Expense, Location, Team } from '@/types';
@@ -276,38 +278,44 @@ export default function ReportsPage() {
           ))}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <div className="relative">
-            <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-report-500" />
-            <input type="date" className="input pl-9" title="Data inicial" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
-          </div>
-          <div className="relative">
-            <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-expense-500" />
-            <input type="date" className="input pl-9" title="Data final" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
-          </div>
+          <DatePicker
+            className="pl-9"
+            title="Data inicial"
+            iconClassName="text-report-500"
+            value={filters.from}
+            onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+          />
+          <DatePicker
+            className="pl-9"
+            title="Data final"
+            iconClassName="text-expense-500"
+            value={filters.to}
+            onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+          />
           <div className="relative">
             <Users className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-info-500" />
-            <select className="input appearance-none pl-9" value={filters.teamId} onChange={(e) => setFilters({ ...filters, teamId: e.target.value })}>
+            <Select className="input appearance-none pl-9" value={filters.teamId} onChange={(e) => setFilters({ ...filters, teamId: e.target.value })} aria-label="Filtrar por equipe">
               <option value="">Todas as equipes</option>
               {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="relative">
             <Tags className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-positive-600" />
-            <select className="input appearance-none pl-9" value={filters.categoryId} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}>
+            <Select className="input appearance-none pl-9" value={filters.categoryId} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })} aria-label="Filtrar por categoria">
               <option value="">Todas as categorias</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="relative">
             <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-info-500" />
-            <select className="input appearance-none pl-9" value={filters.locationId} onChange={(e) => setFilters({ ...filters, locationId: e.target.value })}>
+            <Select className="input appearance-none pl-9" value={filters.locationId} onChange={(e) => setFilters({ ...filters, locationId: e.target.value })} aria-label="Filtrar por local">
               <option value="">Todos os locais</option>
               {locations.map((location) => (
                 <option key={location.id} value={location.id}>
                   {location.name}{location.active ? '' : ' (inativo)'}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </section>
