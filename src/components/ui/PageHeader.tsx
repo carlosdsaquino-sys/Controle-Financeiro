@@ -22,14 +22,14 @@ export default function PageHeader({
   const style = accentStyles[accent];
 
   return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-4">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between xl:gap-6">
+      <div className="flex min-w-0 items-start gap-3 sm:gap-4">
         <span
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-white/60 shadow-soft dark:ring-white/10 ${style.tile}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-white/60 shadow-soft dark:ring-white/10 sm:h-12 sm:w-12 ${style.tile}`}
         >
-          <Icon className="h-6 w-6" />
+          <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-ink-400 dark:text-ink-500">
             {eyebrow}
           </p>
@@ -37,13 +37,13 @@ export default function PageHeader({
             {title}
           </h1>
           {description && (
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-500 dark:text-ink-400">
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-500 dark:text-ink-400">
               {description}
             </p>
           )}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:max-w-full sm:justify-end">{actions}</div>}
     </div>
   );
 }
