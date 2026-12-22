@@ -31,7 +31,9 @@ interface TeamStat {
 }
 
 export default function TeamsPage() {
-  const { profile } = useAuth();
+  // `canManageFinances` espelha `public.is_financeiro_or_admin()` no RLS:
+  // admin e financeiro ativos cadastram; edição/ativação continuam só de admin.
+  const { isAdmin, canManageFinances } = useAuth();
   const [teams, setTeams] = useState<Team[]>([]);
   const [teamStats, setTeamStats] = useState<Record<string, TeamStat>>({});
   const [loading, setLoading] = useState(true);
@@ -44,7 +46,6 @@ export default function TeamsPage() {
   const [detailTeamId, setDetailTeamId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const isAdmin = profile?.role === 'admin';
   const detailTeam = teams.find((team) => team.id === detailTeamId) ?? null;
 
   const loadTeams = useCallback(async () => {
@@ -149,7 +150,7 @@ export default function TeamsPage() {
         accent="cyan"
         eyebrow="Organização"
         actions={
-          isAdmin && (
+          canManageFinances && (
             <button className="btn-primary" onClick={startCreate}>
               <Plus className="h-4 w-4" /> Nova equipe
             </button>
@@ -245,7 +246,7 @@ export default function TeamsPage() {
             description="Crie equipes para organizar os lançamentos e acompanhar os gastos por área."
             accent="cyan"
             action={
-              isAdmin && (
+              canManageFinances && (
                 <button className="btn-primary" onClick={startCreate}>
                   <Plus className="h-4 w-4" /> Nova equipe
                 </button>
