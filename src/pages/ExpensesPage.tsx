@@ -155,6 +155,15 @@ interface ExpensesListProps {
   onRequestDelete: (expense: Expense) => void;
 }
 
+// Coluna de ações fixa à direita: fundo sólido (tema claro/escuro) para não
+// deixar as colunas rolarem por trás, com largura fixa para alinhar th/td/tfoot.
+const STICKY_ACTIONS_CELL =
+  'sticky right-0 w-[108px] min-w-[108px] whitespace-nowrap bg-white dark:bg-ink-900 ' +
+  'shadow-[-10px_0_12px_-10px_rgba(15,23,42,0.28)] dark:shadow-[-10px_0_12px_-10px_rgba(0,0,0,0.9)]';
+const STICKY_ACTIONS_BODY =
+  `${STICKY_ACTIONS_CELL} z-10 transition-colors duration-200 ` +
+  'group-hover:bg-[rgb(248_250_255)] dark:group-hover:bg-ink-800';
+
 const ExpensesList = memo(function ExpensesList({
   expenses,
   attachments,
@@ -176,7 +185,7 @@ const ExpensesList = memo(function ExpensesList({
             <th>Local</th>
             <th className="text-right">Comprovantes</th>
             <th className="text-right">Valor</th>
-            {canManageFinances && <th className="text-right">Ações</th>}
+            {canManageFinances && <th className={`${STICKY_ACTIONS_CELL} z-20 text-right`}>Ações</th>}
           </tr>
         </thead>
         <tbody>
@@ -184,7 +193,7 @@ const ExpensesList = memo(function ExpensesList({
             const [day, month, year] = formatDate(exp.expense_date).split('/');
             const receiptCount = (attachments[exp.id] ?? []).length;
             return (
-              <tr key={exp.id}>
+              <tr key={exp.id} className="group">
                 <td>
                   <div className="flex items-center gap-2.5">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-100 text-[11px] font-bold text-ink-600 dark:bg-ink-800 dark:text-ink-300">
@@ -249,7 +258,7 @@ const ExpensesList = memo(function ExpensesList({
                   {formatCurrency(Number(exp.amount))}
                 </td>
                 {canManageFinances && (
-                  <td className="text-right">
+                  <td className={`${STICKY_ACTIONS_BODY} text-right`}>
                     <div className="flex justify-end gap-1">
                       <button className="icon-btn hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-500/10" onClick={() => onStartEdit(exp)} title="Editar">
                         <Pencil className="h-4 w-4" />
@@ -272,7 +281,7 @@ const ExpensesList = memo(function ExpensesList({
             <td className="px-4 py-4 text-right font-display text-lg font-bold text-ink-900 tabular-nums dark:text-white">
               {formatCurrency(pageSum)}
             </td>
-            {canManageFinances && <td />}
+            {canManageFinances && <td className={`${STICKY_ACTIONS_CELL} z-10`} />}
           </tr>
         </tfoot>
       </table>

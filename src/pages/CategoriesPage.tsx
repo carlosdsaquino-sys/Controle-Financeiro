@@ -17,7 +17,9 @@ import Skeleton from '@/components/ui/Skeleton';
 import type { Category } from '@/types';
 
 export default function CategoriesPage() {
-  const { profile } = useAuth();
+  // `canManageFinances` espelha `public.is_financeiro_or_admin()` no RLS:
+  // admin e financeiro ativos cadastram; edição/ativação continuam só de admin.
+  const { isAdmin, canManageFinances } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +28,6 @@ export default function CategoriesPage() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
-
-  const isAdmin = profile?.role === 'admin';
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -99,7 +99,7 @@ export default function CategoriesPage() {
         accent="green"
         eyebrow="Classificação"
         actions={
-          isAdmin && (
+          canManageFinances && (
             <button
               className="btn-primary"
               onClick={() => {
@@ -199,7 +199,7 @@ export default function CategoriesPage() {
             description="Crie categorias para classificar os lançamentos e enriquecer os relatórios."
             accent="green"
             action={
-              isAdmin && (
+              canManageFinances && (
                 <button className="btn-primary" onClick={() => setShowForm(true)}>
                   <Plus className="h-4 w-4" /> Nova categoria
                 </button>
